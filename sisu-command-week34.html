@@ -1,0 +1,1085 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<meta http-equiv="Pragma" content="no-cache">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sisu Command · Week 34</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:'Georgia',serif;background:#E5E4E2;color:#333333;min-height:100vh;}
+button{cursor:pointer;font-family:'Georgia',serif;}
+input,textarea,select{font-family:'Georgia',serif;}
+.header{background:linear-gradient(135deg,#191970 0%,#3030AF 100%);border-bottom:3px solid #2BBF6C;padding:24px 36px 0;}
+.header-inner{max-width:1200px;margin:0 auto;}
+.header-top{display:flex;justify-content:space-between;align-items:flex-end;flex-wrap:wrap;gap:12px;margin-bottom:20px;}
+.header-brand{font-size:9px;letter-spacing:.35em;color:#2BBF6C;text-transform:uppercase;font-family:monospace;margin-bottom:5px;}
+.header-title{font-size:30px;color:#fff;letter-spacing:-.01em;line-height:1;}
+.header-sub{font-size:11px;color:rgba(255,255,255,.35);margin-top:4px;font-family:monospace;}
+.header-right{display:flex;flex-direction:column;align-items:flex-end;gap:8px;}
+.week-num{font-size:22px;color:#2BBF6C;font-family:monospace;font-weight:700;line-height:1;text-align:right;}
+.week-range{font-size:10px;color:rgba(255,255,255,.4);font-family:monospace;margin-top:3px;}
+.header-actions{display:flex;gap:8px;align-items:center;}
+.btn-archive{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.25);color:#fff;padding:6px 14px;font-size:10px;font-family:monospace;letter-spacing:.1em;text-transform:uppercase;border-radius:3px;transition:all .2s;}
+.btn-archive:hover{background:rgba(255,255,255,.2);}
+.btn-archive.saved{background:#2E8B57;border-color:#2E8B57;}
+.edit-toggle{background:rgba(43,191,108,.15);border:1px solid rgba(43,191,108,.4);color:#2BBF6C;padding:6px 14px;font-size:10px;font-family:monospace;letter-spacing:.1em;text-transform:uppercase;border-radius:3px;transition:all .2s;}
+.edit-toggle.on{background:#2BBF6C;color:#191970;border-color:#2BBF6C;font-weight:700;}
+.done-count{font-size:10px;color:#2BBF6C;font-family:monospace;}
+.tabs{display:flex;overflow-x:auto;gap:2px;}
+.tab-btn{background:transparent;border:none;color:rgba(255,255,255,.45);padding:9px 15px;font-size:12px;font-family:'Georgia',serif;white-space:nowrap;border-radius:0;transition:all .15s;}
+.tab-btn.active{background:#2E8B57;color:#fff;border-radius:4px 4px 0 0;font-weight:700;}
+.tab-btn:hover:not(.active){color:rgba(255,255,255,.75);}
+.tab-btn.completed-tab{color:rgba(43,191,108,.7);}
+.tab-btn.completed-tab.active{background:#2E8B57;}
+.body{max-width:1200px;margin:0 auto;padding:26px 36px;}
+.slabel{font-size:9px;letter-spacing:.3em;text-transform:uppercase;color:#2BBF6C;font-family:monospace;font-weight:700;margin-bottom:16px;padding-bottom:8px;border-bottom:1px solid rgba(43,191,108,.27);}
+.slabel.gray{color:#777672;border-bottom-color:rgba(119,118,114,.27);}
+.slabel.purple{color:#8b5cf6;border-bottom-color:rgba(139,92,246,.27);}
+.card{background:#fff;border:1px solid #C8C7C4;border-radius:4px;padding:18px 20px;box-shadow:0 1px 3px rgba(25,25,112,.06);}
+.card.highlight{border-color:#2E8B57;box-shadow:0 2px 8px rgba(46,139,87,.13);}
+.pill{display:inline-block;font-size:9px;letter-spacing:.1em;text-transform:uppercase;font-family:monospace;padding:3px 9px;border-radius:2px;white-space:nowrap;font-weight:700;}
+.pill-CRITICAL{background:#3030AF;color:#fff;}
+.pill-HIGH{background:#2E8B57;color:#fff;}
+.pill-MEDIUM{background:#2BBF6C;color:#191970;}
+.pill-ACTIVE{background:#2E8B57;color:#fff;}
+.pill-BUILDING{background:#3030AF;color:#fff;}
+.pill-PLANNED{background:#C8C7C4;color:#333;}
+.pill-DONE{background:#191970;color:#fff;}
+.pill-NOW{background:#2BBF6C;color:#191970;}
+.pill-PRIMARY{background:#2E8B57;color:#fff;}
+.pill-SCREEN{background:#C8C7C4;color:#333;}
+.pill-WATCH{background:#C8841A;color:#fff;}
+.pill-COMPLETE{background:#888;color:#fff;}
+.pill-INPROG{background:#3030AF;color:#fff;}
+.pill-PUBLIC{background:#5a3e8a;color:#fff;}
+.pill-CLOSED{background:#555;color:#fff;}
+.stat-box{background:#ECEAE8;border:1px solid #C8C7C4;border-radius:4px;padding:14px 16px;}
+.stat-label{font-size:9px;color:#777672;letter-spacing:.2em;text-transform:uppercase;font-family:monospace;margin-bottom:5px;}
+.stat-value{font-size:20px;font-family:monospace;font-weight:700;line-height:1;}
+.stat-sub{font-size:11px;color:#777672;font-family:'Georgia',serif;margin-top:4px;}
+.edit-btn{background:rgba(48,48,175,.08);border:1px solid rgba(48,48,175,.2);color:#3030AF;padding:3px 10px;font-size:10px;border-radius:2px;font-family:monospace;letter-spacing:.05em;}
+.edit-btn:hover{background:rgba(48,48,175,.15);}
+.del-btn{background:rgba(176,48,48,.08);border:1px solid rgba(176,48,48,.2);color:#B03030;padding:3px 8px;font-size:10px;border-radius:2px;font-family:monospace;}
+.del-btn:hover{background:rgba(176,48,48,.15);}
+.save-btn{background:#2E8B57;border:1px solid #2E8B57;color:#fff;padding:4px 12px;font-size:10px;border-radius:2px;font-family:monospace;letter-spacing:.05em;}
+.add-btn{background:#191970;border:1px solid #191970;color:#fff;padding:6px 14px;font-size:10px;border-radius:3px;font-family:monospace;letter-spacing:.08em;text-transform:uppercase;}
+.add-btn:hover{background:#2a2a8f;}
+.cancel-btn{background:transparent;border:1px solid #C8C7C4;color:#777672;padding:4px 12px;font-size:10px;border-radius:2px;font-family:monospace;}
+.form-box{background:#ECEAE8;border:1px solid #C8C7C4;border-radius:4px;padding:16px 18px;margin-top:12px;}
+.form-row{display:grid;gap:10px;margin-bottom:10px;}
+.form-row.cols2{grid-template-columns:1fr 1fr;}
+.form-row.cols3{grid-template-columns:1fr 1fr 1fr;}
+.form-label{font-size:9px;color:#777672;letter-spacing:.15em;text-transform:uppercase;font-family:monospace;margin-bottom:4px;}
+.form-input{width:100%;padding:7px 10px;border:1px solid #C8C7C4;border-radius:3px;font-size:13px;font-family:'Georgia',serif;background:#fff;color:#333;}
+.form-input:focus{outline:none;border-color:#3030AF;}
+.form-select{width:100%;padding:7px 10px;border:1px solid #C8C7C4;border-radius:3px;font-size:12px;font-family:monospace;background:#fff;color:#333;}
+.form-textarea{width:100%;padding:7px 10px;border:1px solid #C8C7C4;border-radius:3px;font-size:13px;font-family:'Georgia',serif;background:#fff;color:#333;resize:vertical;min-height:60px;}
+.footer{background:#191970;border-top:3px solid #2BBF6C;padding:16px 36px;margin-top:40px;}
+.footer-inner{max-width:1200px;margin:0 auto;}
+.footer-label{font-size:9px;color:#2BBF6C;letter-spacing:.25em;text-transform:uppercase;font-family:monospace;margin-bottom:8px;}
+.footer-rules{display:flex;flex-wrap:wrap;gap:6px 20px;margin-bottom:10px;}
+.footer-rule{display:flex;align-items:center;gap:7px;font-size:11px;color:rgba(255,255,255,.5);font-family:'Georgia',serif;}
+.footer-dot{width:5px;height:5px;border-radius:50%;background:#2BBF6C;flex-shrink:0;}
+.footer-stamp{font-size:9px;color:rgba(255,255,255,.18);letter-spacing:.2em;font-family:monospace;}
+.hidden{display:none;}
+.flex-between{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;}
+.flex-center{display:flex;align-items:center;gap:8px;}
+.mt8{margin-top:8px;}.mt12{margin-top:12px;}.mt16{margin-top:16px;}.mt20{margin-top:20px;}.mt24{margin-top:24px;}
+.mb8{margin-bottom:8px;}.mb12{margin-bottom:12px;}.mb16{margin-bottom:16px;}.mb20{margin-bottom:20px;}.mb24{margin-bottom:24px;}
+.col{display:flex;flex-direction:column;}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+.grid-auto{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:10px;}
+table{width:100%;border-collapse:collapse;}
+th{padding:9px 14px;text-align:left;font-size:9px;letter-spacing:.2em;text-transform:uppercase;color:#777672;font-weight:700;font-family:monospace;background:#ECEAE8;}
+td{padding:11px 14px;border-top:1px solid #C8C7C4;}
+tr:nth-child(even) td{background:#ECEAE8;}
+</style>
+</head>
+<body>
+<div class="header">
+  <div class="header-inner">
+    <div class="header-top">
+      <div>
+        <div class="header-brand">Sisu Investment Holdings · Confidential</div>
+        <div class="header-title">Sisu Command</div>
+        <div class="header-sub">David Lewis only</div>
+      </div>
+      <div class="header-right">
+        <div>
+          <div class="week-num">Week 34</div>
+          <div class="week-range">August 9 – August 15, 2026 · Sun–Sat</div>
+        </div>
+        <div class="header-actions">
+          <span class="done-count" id="done-count"></span>
+          <button class="edit-toggle" id="edit-toggle" onclick="toggleEdit()">Edit Mode</button>
+          <button class="btn-archive" id="archive-btn" onclick="archiveWeek()">Archive Week 34</button>
+        </div>
+      </div>
+    </div>
+    <div class="tabs">
+      <button class="tab-btn active" onclick="switchTab('week',this)">This Week</button>
+      <button class="tab-btn" onclick="switchTab('actions',this)">Action Items</button>
+      <button class="tab-btn" onclick="switchTab('deals',this)">Deal Pipeline</button>
+      <button class="tab-btn" onclick="switchTab('banking',this)">Banking &amp; Credit</button>
+      <button class="tab-btn" onclick="switchTab('portfolio',this)">Portfolio</button>
+      <button class="tab-btn" onclick="switchTab('capital',this)">Capital Structure</button>
+      <button class="tab-btn" onclick="switchTab('advisory',this)">Advisory Board</button>
+      <button class="tab-btn" onclick="switchTab('vision',this)">Platform Vision</button>
+      <button class="tab-btn completed-tab" onclick="switchTab('completed',this)">✓ Completed</button>
+    </div>
+  </div>
+</div>
+<div class="body">
+<!-- THIS WEEK -->
+<div id="tab-week">
+  <div class="slabel mb16">Week 34 · August 9 – August 15, 2026 · Sunday – Saturday · Intelligence Layer</div>
+  <div id="week-items" class="col" style="gap:8px;"></div>
+  <div id="week-add-form" class="form-box hidden mt16">
+    <div class="slabel gray">Add weekly priority</div>
+    <div class="form-row cols3">
+      <div><div class="form-label">Title</div><input class="form-input" id="wi-title" placeholder="Priority title"></div>
+      <div><div class="form-label">Context</div><input class="form-input" id="wi-context" placeholder="e.g. Q2 2026 · Owner"></div>
+      <div><div class="form-label">Urgency</div><select class="form-select" id="wi-urgency"><option value="CRITICAL">Critical</option><option value="HIGH" selected>High</option><option value="MEDIUM">Medium</option></select></div>
+    </div>
+    <div class="form-row"><div><div class="form-label">Note / Detail</div><textarea class="form-textarea" id="wi-note" placeholder="Additional context..."></textarea></div></div>
+    <div class="flex-center mt8"><button class="save-btn" onclick="addWeekItem()">Add Item</button><button class="cancel-btn" style="margin-left:8px;" onclick="toggleForm('week-add-form')">Cancel</button></div>
+  </div>
+  <div class="edit-only hidden mt12"><button class="add-btn" onclick="toggleForm('week-add-form')">+ Add Priority</button></div>
+</div>
+<!-- ACTION ITEMS -->
+<div id="tab-actions" class="hidden">
+  <div class="slabel mb16">Confidential Action Items · David Only</div>
+  <div id="action-items" class="col" style="gap:8px;"></div>
+  <div id="action-add-form" class="form-box hidden mt16">
+    <div class="slabel gray">Add action item</div>
+    <div class="form-row cols3">
+      <div><div class="form-label">Title</div><input class="form-input" id="ai-title" placeholder="Action item title"></div>
+      <div><div class="form-label">Owner</div><input class="form-input" id="ai-owner" placeholder="e.g. David"></div>
+      <div><div class="form-label">Due</div><input class="form-input" id="ai-due" placeholder="e.g. Q2 2026"></div>
+    </div>
+    <div class="form-row cols2">
+      <div><div class="form-label">Urgency</div><select class="form-select" id="ai-urgency"><option value="CRITICAL">Critical</option><option value="HIGH" selected>High</option><option value="MEDIUM">Medium</option></select></div>
+      <div><div class="form-label">Detail</div><input class="form-input" id="ai-detail" placeholder="Additional detail..."></div>
+    </div>
+    <div class="flex-center mt8"><button class="save-btn" onclick="addActionItem()">Add Item</button><button class="cancel-btn" style="margin-left:8px;" onclick="toggleForm('action-add-form')">Cancel</button></div>
+  </div>
+  <div class="edit-only hidden mt12"><button class="add-btn" onclick="toggleForm('action-add-form')">+ Add Action Item</button></div>
+</div>
+<!-- COMPLETED TAB -->
+<div id="tab-completed" class="hidden">
+  <div class="slabel mb16" style="color:#2E8B57;border-bottom-color:rgba(46,139,87,.27);">Completed Items · Check off to move back to active</div>
+  <div id="completed-items" class="col" style="gap:8px;"></div>
+</div>
+<!-- DEAL PIPELINE -->
+<div id="tab-deals" class="hidden">
+  <div class="slabel mb16">Primary · Venus Acquisition Holdings</div>
+  <div id="primary-deal" class="mb16"></div>
+  <div class="card mb24" style="border:1px solid #2E8B5744;">
+    <div onclick="this.nextElementSibling.classList.toggle('hidden')" style="cursor:pointer;display:flex;justify-content:space-between;align-items:flex-start;gap:12px;">
+      <div style="flex:1;">
+        <div class="flex-center mb8"><span style="font-size:18px;color:#2E8B57;">★</span><span style="font-size:17px;color:#191970;font-weight:700;">Westminster Crackers</span><span style="margin-left:8px;padding:2px 8px;background:#2E8B5722;border:1px solid #2E8B57;border-radius:3px;font-size:10px;color:#2E8B57;font-weight:700;letter-spacing:.5px;">PRIMARY</span></div>
+        <div style="font-size:11px;color:#777672;font-family:monospace;">Stage: Diligence · Gate: Fast Kill Test pending · ~200yr oyster cracker company · $8M EBITDA bank case</div>
+      </div>
+      <span style="font-size:11px;color:#777672;">▼</span>
+    </div>
+    <div class="hidden" style="margin-top:14px;padding-top:14px;border-top:1px solid #C8C7C4;">
+      <div style="font-size:13px;color:#333;line-height:1.6;margin-bottom:10px;">David knows CEO. Target valuation $35-42M (market), they want $40-45M. Current $6M EBITDA + Trader Joe's new customer = $2M incremental → bank-facing case = $8M EBITDA. Westminster will be its own standalone LLC (not Venus Acquisition). Exploring Walmart variety pack JV (Eric at Westminster): $2.85 delivered cost → $4.77 retail, shared Dot Foods distribution. Need co-investors: targeting 12-13% preferred + warrants while keeping 52%+ equity.</div>
+      <div style="font-size:11px;color:#777672;font-family:monospace;margin-bottom:10px;">Contact: via Venus Brands team · Sample exchange complete</div>
+      <div style="padding:10px 14px;background:#ECEAE8;border:1px solid #C8C7C4;border-radius:3px;font-size:12px;color:#333;"><strong>Next:</strong> Complete Fast Kill Test. Draft 1-page IC memo. Advance SPV structure if Delphi clears. Send Venus cracker samples to Eric (Westminster) for variety pack model.</div>
+    </div>
+  </div>
+  <div class="slabel mb16">Secondary · All require Fast Kill Test before any advancement</div>
+  <div class="card mb24" style="padding:0;">
+    <table><thead><tr><th>Company</th><th>Gate Status</th><th>Note</th><th class="edit-only hidden">Actions</th></tr></thead>
+    <tbody id="secondary-deals"></tbody></table>
+  </div>
+  <div id="secondary-add-form" class="form-box hidden mb16">
+    <div class="slabel gray">Add secondary deal</div>
+    <div class="form-row cols3">
+      <div><div class="form-label">Company Name</div><input class="form-input" id="sd-name" placeholder="Company name"></div>
+      <div><div class="form-label">Gate Status</div><select class="form-select" id="sd-gate"><option value="SCREEN">Screening</option><option value="INPROG">In Progress</option><option value="PLANNED">Planned</option></select></div>
+      <div><div class="form-label">Note</div><input class="form-input" id="sd-note" placeholder="Optional note"></div>
+    </div>
+    <div class="flex-center mt8"><button class="save-btn" onclick="addSecondaryDeal()">Add Deal</button><button class="cancel-btn" style="margin-left:8px;" onclick="toggleForm('secondary-add-form')">Cancel</button></div>
+  </div>
+  <div class="edit-only hidden mb24"><button class="add-btn" onclick="toggleForm('secondary-add-form')">+ Add Secondary Deal</button></div>
+  <div class="slabel mb16" style="color:#C8841A;border-bottom-color:rgba(200,132,26,.27);">Axial Deal Flow · Week 34 Snapshot</div>
+  <div class="grid-auto mb16">
+    <div class="stat-box" style="border-left:4px solid #2E8B57;">
+      <div class="stat-label">Intro Meeting</div><div class="stat-value" style="color:#2E8B57;">4</div>
+      <div class="stat-sub">Lotus · Savor Street Foods (deferred) · Pearl · Partner Crackers</div>
+    </div>
+    <div class="stat-box" style="border-left:4px solid #C8841A;">
+      <div class="stat-label">Under Evaluation</div><div class="stat-value" style="color:#C8841A;">7</div>
+      <div class="stat-sub">Newly sourced — awaiting David's review</div>
+    </div>
+    <div class="stat-box" style="border-left:4px solid #3030AF;">
+      <div class="stat-label">Active Deals</div><div class="stat-value" style="color:#3030AF;">92</div>
+      <div class="stat-sub">Awaiting CIM / NDA / review</div>
+    </div>
+    <div class="stat-box" style="border-left:4px solid #2BBF6C;">
+      <div class="stat-label">Curated Deals</div><div class="stat-value" style="color:#2BBF6C;">0</div>
+      <div class="stat-sub">All analyzed ✓</div>
+    </div>
+    <div class="stat-box" style="border-left:4px solid #2BBF6C;">
+      <div class="stat-label">Beyond-Filter</div><div class="stat-value" style="color:#2BBF6C;">0</div>
+      <div class="stat-sub">All analyzed ✓</div>
+    </div>
+  </div>
+  <div class="card mb24" style="padding:0;overflow:auto;">
+    <table>
+      <thead><tr><th>Project</th><th>Status</th><th>Platform · Gist</th></tr></thead>
+      <tbody>
+        <tr><td style="font-weight:700;color:#191970;">Project Lotus</td><td><span class="pill pill-ACTIVE">Intro Meeting</span></td><td style="font-size:12px;color:#333;">LPS Gourmet (Plainview NY) — premium snack importer, $6-7M projected revenue. Sisu provides retail channel access. Gate: active FDA Warning Letter (March 2026).</td></tr>
+        <tr><td style="font-weight:700;color:#191970;">Savor Street Foods (Project Pretzel)</td><td><span class="pill pill-WATCH">Deferred</span></td><td style="font-size:12px;color:#333;">140yr+ pretzel manufacturer, PA. $20M current revenue. Contact: Tim Tully, Tully &amp; Holland. DEFERRED 08-03: on hold pending Sisu\'s own refinance close, Kit Shah\'s exit, and a new line of credit. Debt reality (08-05): buyer will only cover the ~$2.3M outside bank debt (LOC + equipment loan), not Blue Highway\'s ~$8.9M long-term debt — EBITDA under $1M, doesn\'t clear fixed charge coverage. "Date, don\'t marry" — plant tour + revisit at year-end with actuals.</td></tr>
+        <tr><td style="font-weight:700;color:#191970;">Project Pearl (Westminster Cracker)</td><td><span class="pill pill-ACTIVE">Intro Meeting</span></td><td style="font-size:12px;color:#333;">Clean-label crackers and saltines. Foodservice, mass retail, conventional grocery nationwide. NDA signed via Stout Capital. ~$40M asking, $6.4M EBITDA. Same company as Westminster primary acquisition target. Materials pending SharePoint + Salesforce upload.</td></tr>
+        <tr><td style="font-weight:700;color:#191970;">Project Partner Crackers</td><td><span class="pill pill-ACTIVE">Intro Meeting</span></td><td style="font-size:12px;color:#333;">Exploring acquisition of Partners Crackers (Pacific Northwest). Initial outreach to Kara Figgins for intro + onsite. Aiming for an early 2026 close, possibly alongside a second 2026 acquisition. Fit: premium crackers within CPG, geographic expansion, ops/SG&amp;A leverage — category adjacency, west-coast footprint, procurement/logistics scale, brand equity with room to grow. SPV structure likely.</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="slabel mb16" style="color:#C8841A;border-bottom-color:rgba(200,132,26,.27);">Under Evaluation · Newly Sourced, Awaiting David's Review</div>
+  <div class="card mb24" style="padding:0;overflow:auto;">
+    <table>
+      <thead><tr><th>Project</th><th>Status</th><th>Platform · Gist</th></tr></thead>
+      <tbody>
+        <tr><td style="font-weight:700;color:#191970;">B-D Construction</td><td><span class="pill pill-WATCH">Under Evaluation</span></td><td style="font-size:12px;color:#333;">60+yr Nebraska GC / design-build / construction management platform. $36.2M FY25 revenue, $5.7M adj. EBITDA, $29.9M backlog + $30.2M weighted pipeline. Strong self-perform + clean balance sheet, but ~51% revenue concentration in Becton Dickinson and key-person dependence.</td></tr>
+        <tr><td style="font-weight:700;color:#191970;">EnviroVantage</td><td><span class="pill pill-WATCH">Under Evaluation</span></td><td style="font-size:12px;color:#333;">40+yr environmental remediation/abatement/demolition contractor with federal exposure via 3 SBA Mentor-Protégé JVs. ~$40.1M 2025 revenue but EBITDA fell from $4.9M (2024) to $2.9M (2025) — margin recovery needs validation; JV eligibility may be reviewed on change of control.</td></tr>
+        <tr><td style="font-weight:700;color:#191970;">Hoover Energy Services</td><td><span class="pill pill-WATCH">Under Evaluation</span></td><td style="font-size:12px;color:#333;">Permian Basin oilfield automation/measurement/proving service, ~$12.9M revenue, ~$2.0M earnings, ~30 employees, 43 active customers. Top 2 customers are 65-70% of revenue; Automation Supervisor role currently vacant.</td></tr>
+        <tr><td style="font-weight:700;color:#191970;">Park Plus</td><td><span class="pill pill-WATCH">Under Evaluation</span></td><td style="font-size:12px;color:#333;">Parking/shuttle/valet operator serving hotels and airports across NY/NJ + South Florida, ~$17.5M TTM revenue, $3.5M EBITDA, growing PP2F digital reservation platform. 50%-owned ABRT JV and multi-entity accounting need diligence.</td></tr>
+        <tr><td style="font-weight:700;color:#191970;">Project Boom</td><td><span class="pill pill-WATCH">Under Evaluation</span></td><td style="font-size:12px;color:#333;">Kalkaska Screw Products — Northern Michigan precision-machining manufacturer for safety-critical automotive/aerospace components. ~$14.2M 2025 revenue, $2.43M adj. EBITDA, ~35%+ unused Hydromat/CNC capacity. High customer concentration and heavy automotive exposure.</td></tr>
+        <tr><td style="font-weight:700;color:#191970;">Project Horizon</td><td><span class="pill pill-WATCH">Under Evaluation</span></td><td style="font-size:12px;color:#333;">Cook Construction + Marlon Dunn Contracting — vertically integrated Florida site-development/underground-utilities platform. ~$36.2M FY25 revenue, $21.4M backlog, 158-unit owned fleet. Seller-adjusted EBITDA ($5.65M) needs QoE validation; 2026E is only ~$5.0M.</td></tr>
+        <tr><td style="font-weight:700;color:#191970;">Project Trinity</td><td><span class="pill pill-WATCH">Under Evaluation</span></td><td style="font-size:12px;color:#333;">Three Tier — nationwide mission-critical facility-services platform (emergency remediation, structural repair, retail buildouts). ~$33.9M LTM revenue, $13.5M adj. EBITDA (~40% margin). Walmart is ~66% of revenue; business is near full crew capacity.</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="slabel purple mb16">Public Markets · Farm Team</div>
+  <div id="public-markets-section"></div>
+</div>
+<!-- BANKING -->
+<div id="tab-banking" class="hidden">
+  <div class="slabel mb16">Banking &amp; Credit · Active Relationships</div>
+  <div id="banking-list" class="col" style="gap:12px;margin-bottom:20px;"></div>
+  <div id="banking-add-form" class="form-box hidden mb16">
+    <div class="slabel gray">Add banking relationship</div>
+    <div class="form-row cols2">
+      <div><div class="form-label">Bank Name</div><input class="form-input" id="bk-name" placeholder="e.g. Chase Bank"></div>
+      <div><div class="form-label">Contact</div><input class="form-input" id="bk-contact" placeholder="e.g. Jane Smith, VP"></div>
+    </div>
+    <div class="form-row cols2">
+      <div><div class="form-label">Type</div><input class="form-input" id="bk-type" placeholder="e.g. New Relationship"></div>
+      <div><div class="form-label">Urgency</div><select class="form-select" id="bk-urgency"><option value="High">High</option><option value="Medium" selected>Medium</option><option value="Low">Low</option></select></div>
+    </div>
+    <div class="form-row"><div><div class="form-label">Notes</div><textarea class="form-textarea" id="bk-notes" placeholder="Relationship context..."></textarea></div></div>
+    <div class="flex-center mt8"><button class="save-btn" onclick="addBanking()">Add Relationship</button><button class="cancel-btn" style="margin-left:8px;" onclick="toggleForm('banking-add-form')">Cancel</button></div>
+  </div>
+  <div class="edit-only hidden mb20"><button class="add-btn" onclick="toggleForm('banking-add-form')">+ Add Relationship</button></div>
+  <div style="padding:14px 18px;background:#191970;border-radius:4px;">
+    <div class="slabel" style="color:#2BBF6C;border-color:rgba(43,191,108,.27);margin-bottom:8px;">Sequencing Rule · Week 34</div>
+    <div style="font-size:13px;color:#fff;line-height:1.6;" id="sequencing-rule">WEEK 34 CASH PRIORITY: Last $100K reserve pulled for payroll — trigger point reached for the $500K Kit Shah LOC decision. ~$200K in customer AR arrears; 2 people now dedicated to aggressive Wed/Thu collections. Vendor pressure rising (Siegel $1K over terms, Snavely reached out); Harry &amp; David payments running past their 45-day terms. No major strategic moves (acquisitions confirmed on hard pause) until the core business stabilizes. | Q3: First Choice (Bragg) loan guarantee exit still non-negotiable — Q3-financials-based term loan lands 15-30 days AFTER the Sept 30 deadline. Biweekly Tue 3-3:30pm check-ins in place. Both financing tracks (Bragg refi + Kit Shah LOC) now running in parallel.</div>
+    <div class="edit-only hidden mt8"><button class="edit-btn" style="background:rgba(255,255,255,.1);border-color:rgba(255,255,255,.3);color:#fff;" onclick="editSequencingRule()">Edit Rule</button></div>
+  </div>
+</div>
+<!-- PORTFOLIO -->
+<div id="tab-portfolio" class="hidden">
+  <div style="margin-bottom:20px;">
+    <div class="flex-between mb16" style="flex-wrap:wrap;">
+      <div>
+        <div style="font-size:9px;color:#2BBF6C;letter-spacing:.3em;text-transform:uppercase;font-family:monospace;margin-bottom:4px;">Portfolio Company · Anchor</div>
+        <div style="font-size:22px;color:#191970;font-weight:700;margin-bottom:2px;">Venus Brands</div>
+        <div style="font-size:12px;color:#777672;">Est. 1932 · Hingham, MA · Artisan cracker and flatbread manufacturer</div>
+      </div>
+      <span class="pill pill-ACTIVE">Active</span>
+    </div>
+    <div id="portfolio-stats" class="grid-auto mb16"></div>
+    <div style="padding:12px 16px;background:#ECEAE8;border:1px solid #C8C7C4;border-radius:4px;margin-bottom:4px;">
+      <div id="portfolio-context" style="font-size:12px;color:#333;line-height:1.6;">AP CRISIS ONGOING: Shawmut (~$250K) and Catania ($30K past due) being managed via extended payment plans; $114K Safeway inflow is a pull-forward, not new earnings. Loblaw packaging overhaul agreed in principle (box width, case pack, corrugate labeling) but retailer planogram reset can't happen until Q1 Week 12 next year. Aldi water cracker buffer build planned for early August; septic system at 50% capacity is the top facility risk. Albertsons meeting samples locked (5 SKUs), shipping July 15 for a premium repositioning pitch ($7.99-8.99). Najames being positioned as a premium "halo" brand under a new 6-pillar framework. South Shore "Puff Club" affiliate program launches early August.</div>
+      <div class="edit-only hidden mt8"><button class="edit-btn" onclick="editPortfolioContext()">Edit Context</button></div>
+    </div>
+  </div>
+  <div class="slabel mb16" style="color:#B03030;border-bottom-color:rgba(176,48,48,.27);">Cash Flow Status · Week 34 · URGENT</div>
+  <div class="grid-auto mb24">
+    <div class="stat-box" style="border-left:4px solid #B03030;">
+      <div class="stat-label">Shawmut Exposure</div><div class="stat-value" style="color:#B03030;">~$250K</div>
+      <div class="stat-sub">Weekly $20-30K plan to mid-Sept</div>
+    </div>
+    <div class="stat-box" style="border-left:4px solid #B03030;">
+      <div class="stat-label">Catania Past Due</div><div class="stat-value" style="color:#B03030;">$30K</div>
+      <div class="stat-sub">3 weeks overdue — pay to protect credit</div>
+    </div>
+    <div class="stat-box" style="border-left:4px solid #C8841A;">
+      <div class="stat-label">Safeway Inflow</div><div class="stat-value" style="color:#C8841A;">$114K</div>
+      <div class="stat-sub">Pull-forward, not new earnings</div>
+    </div>
+    <div class="stat-box" style="border-left:4px solid #C8841A;">
+      <div class="stat-label">Refi Timing Gap</div><div class="stat-value" style="color:#C8841A;">15-30 days</div>
+      <div class="stat-sub">Q3 financials vs. Sept 30 deadline</div>
+    </div>
+  </div>
+  <div class="slabel mb16" style="color:#2E8B57;border-bottom-color:rgba(46,139,87,.27);">Sales Opportunities · Week 34 Intelligence</div>
+  <div class="card mb24" style="padding:0;overflow:auto;">
+    <table>
+      <thead><tr><th>Account</th><th>Status</th><th>Intelligence</th></tr></thead>
+      <tbody>
+        <tr><td style="font-weight:700;color:#191970;">Trader Joe's</td><td><span class="pill pill-ACTIVE">Active Vendor</span></td><td style="font-size:12px;color:#333;">All categories open except saltines. Sample kit in progress. Send in white boxes only. Strong show interest confirmed May 26. Garden salsa not yet available.</td></tr>
+        <tr><td style="font-weight:700;color:#191970;">Topco</td><td><span class="pill pill-ACTIVE">Quarterly Partner</span></td><td style="font-size:12px;color:#333;">June 1 meeting: strong positive feedback on snack crackers + organic sea salt/multigrain flatbreads. Topco requested additional cracker samples. Culinary Tours brand relaunch driving more member commitment. Send samples ASAP.</td></tr>
+        <tr><td style="font-weight:700;color:#191970;">Dot Foods</td><td><span class="pill pill-INPROG">Re-engaging</span></td><td style="font-size:12px;color:#333;">Will at Dot Foods wants Venus back in. Focus on 2-4 primary branded snack cracker SKUs. Key distribution unlock for both smaller and larger accounts.</td></tr>
+        <tr><td style="font-weight:700;color:#191970;">Albertsons</td><td><span class="pill pill-INPROG">July Meeting Prepped</span></td><td style="font-size:12px;color:#333;">Premium repositioning pitch ($7.99-8.99 vs. $4.99). 5 confirmed samples (Everything Water Cracker, Ancient Grains, Rosemary &amp; Thyme, Black Sesame &amp; Pink Himalayan, Garden Salsa) shipping July 15, arriving CA July 17. Packaging: box-with-window (¾" margin) primary, printed film wrap alternative. Goal: open collaborative dialogue, not an immediate yes/no.</td></tr>
+        <tr><td style="font-weight:700;color:#191970;">Aldi</td><td><span class="pill pill-ACTIVE">Core Account</span></td><td style="font-size:12px;color:#333;">$6.8M projected 2026. Dedicated buffer-build week planned early August (~25,400 cases / 7 trucks), then steady weekly cadence of 2 flatbread + 2 water cracker trailers. ACE inventory currently 20,500 cases.</td></tr>
+        <tr><td style="font-weight:700;color:#191970;">Safeway</td><td><span class="pill pill-INPROG">Rebuilding</span></td><td style="font-size:12px;color:#333;">$114K payment received (pull-forward, not new earnings). Shipper builds expected to uptick July/August; full deli + grocery division forecasts still needed, all shippers due by end of September.</td></tr>
+        <tr><td style="font-weight:700;color:#191970;">Harry &amp; David</td><td><span class="pill pill-ACTIVE">Active Orders</span></td><td style="font-size:12px;color:#333;">All 13 "3C" cracker truckloads confirmed (~31-32K cases / ~1.2M units); Jim expects 1-2 more possible. Water crackers still released only 4 trucks at a time — ~2 remaining in system, more likely July/August. Key cash lever alongside Safeway/Albertsons uptick.</td></tr>
+        <tr><td style="font-weight:700;color:#191970;">Loblaw</td><td><span class="pill pill-INPROG">Packaging Overhaul Agreed</span></td><td style="font-size:12px;color:#333;">Box width, case pack (6→10), and corrugate labeling changes agreed in principle (Jennifer receptive), but retailer planogram reset can't happen until Q1 Week 12 next year — vs. Venus's 4-6 month machine retirement window. New case pack UPC/article number needed.</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="slabel mb16" style="color:#3030AF;border-bottom-color:rgba(48,48,175,.27);">Cracker Strategy Pivot · Branded First via Dot Foods + Shamit</div>
+  <div class="card mb24" style="padding:14px 16px;">
+    <div style="font-size:13px;color:#333;line-height:1.7;">
+      <strong>Decision (June 1):</strong> Shift focus to branded snack crackers. Deprioritize private label for most accounts (keep for Aldi + Albertsons). Sideline puff snack small bags for now — focus on box format (reliable, proven capability).<br><br>
+      <strong>Market validation:</strong> 30-40% response rate on initial cracker outreach — "can't believe it." Strong signal to double down.<br><br>
+      <strong>Distribution:</strong> Re-engage Dot Foods (Will) to get 2-4 primary cracker SKUs listed. Dot Foods access = opens both smaller and larger accounts.<br><br>
+      <strong>Packaging partner:</strong> Shamit for boxes → acts as vertical integration without owning a company. Access to ownership team, monthly planning meetings, can put eyes on operations.<br><br>
+      <strong>Puff snack co-man:</strong> Exploring Dieffenbach's (Womelsdorf PA, Gibble's acquisition) for South Shore puffs co-manufacturing. Jim Andurco sending NDA and samples. Assess technical capability for non-GMO, kosher, dairy-free ancient grain puffs.<br><br>
+      <strong>Ahmed's network:</strong> Aware of Venus — could be a major swing for both puff snacks and crackers. Not discussing publicly yet due to "ifs" involved.
+    </div>
+  </div>
+  <div class="slabel mb16" style="color:#C8841A;border-bottom-color:rgba(200,132,26,.27);">Pricing Strategy · Premium Reposition</div>
+  <div class="card mb24" style="padding:14px 16px;">
+    <div style="font-size:13px;color:#333;line-height:1.7;"><strong>Target:</strong> $4.99 retail for snack crackers (from $3.99-$4.00). Benchmarks: Firehook 6oz = $8.99 · Cheez-Its = $4.99/box. Price just below the market leader, not 20% under. Unified price within each brand by size/dimension. BOM + margin of safety = set price. Labor is the lever to reduce via longer runs, fewer changeovers, SKU consolidation.</div>
+  </div>
+  <div class="slabel mb16" style="color:#5a3e8a;border-bottom-color:rgba(90,62,138,.27);">Trade Show Strategy · Two-Touchpoint Model</div>
+  <div class="card mb24" style="padding:14px 16px;">
+    <div style="font-size:13px;color:#333;line-height:1.7;"><strong>Strategy:</strong> Keep booth (top half of small companies) AND add invite-only elevated pairing event. Deli Show = best fit for crackers-and-cheese. Fancy Food (SF 2027) = strong alternative. Private dinner for top 10 customers. Build proprietary series name tied to Venus 100-year heritage. Jim to contact Deli Show organizers.</div>
+  </div>
+  <div class="slabel mb16">OGSM Scorecard · 2026</div>
+  <div id="ogsm-grid" class="grid2 mb24"></div>
+  <div class="slabel mb16">Brand Architecture</div>
+  <div id="brands-grid" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px;margin-bottom:24px;"></div>
+  <div id="brand-add-form" class="form-box hidden mb16">
+    <div class="slabel gray">Add brand</div>
+    <div class="form-row cols2">
+      <div><div class="form-label">Brand Name</div><input class="form-input" id="br-name" placeholder="Brand name"></div>
+      <div><div class="form-label">Description</div><input class="form-input" id="br-desc" placeholder="Brief description"></div>
+    </div>
+    <div class="flex-center mt8"><button class="save-btn" onclick="addBrand()">Add Brand</button><button class="cancel-btn" style="margin-left:8px;" onclick="toggleForm('brand-add-form')">Cancel</button></div>
+  </div>
+  <div class="edit-only hidden mb24"><button class="add-btn" onclick="toggleForm('brand-add-form')">+ Add Brand</button></div>
+  <div class="slabel mb16">Venus 2026 Roadmap · Q2–Q4</div>
+  <div class="card" style="padding:0;overflow:auto;">
+    <table><thead><tr><th>Workstream</th><th>Q2</th><th>Q3</th><th>Q4</th></tr></thead>
+    <tbody>
+      <tr><td style="font-weight:700;color:#191970;">Restructure</td><td>Kit Shah separation closes. SBA debt restructure halves monthly payments. Governance cleanup.</td><td>Clean foundation. Nick replaced with head mechanic + plant manager.</td><td>—</td></tr>
+      <tr><td style="font-weight:700;color:#191970;">Revenue</td><td>June break-even target $1.2-1.4M. Harry & David, Safeway, Victory drive revenue. 24-hr shifts if needed.</td><td>Branded cracker launch via Dot Foods + Shamit. Albertsons July meeting. Topco October window.</td><td>Westminster JV. Walmart variety pack. Full premium pricing rollout.</td></tr>
+      <tr><td style="font-weight:700;color:#191970;">People</td><td>Head mechanic + plant manager hired (urgent). Nick managed through transition.</td><td>New hires ramped. Shared Services structure formalized.</td><td>Sisu Shared Services S corp fully operational.</td></tr>
+      <tr><td style="font-weight:700;color:#191970;">Process (AI)</td><td>Production planning model iteration 4-5. Matt owns reports. Greenfield prompt approach.</td><td>Production model in active use. AI across all departments.</td><td>Full process-ownership layer.</td></tr>
+    </tbody></table>
+  </div>
+</div>
+<!-- CAPITAL STRUCTURE -->
+<div id="tab-capital" class="hidden">
+  <div class="slabel mb16">Capital Structure · Four Layers</div>
+  <div id="capital-layers" class="col" style="gap:10px;"></div>
+</div>
+<!-- ADVISORY BOARD -->
+<div id="tab-advisory" class="hidden">
+  <div class="slabel mb16">Advisory Board · Sisu Investment Holdings</div>
+  <div id="advisory-members" style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:20px;"></div>
+  <div id="advisory-add-form" class="form-box hidden mb16">
+    <div class="slabel gray">Add advisory board member</div>
+    <div class="form-row cols2">
+      <div><div class="form-label">Full Name</div><input class="form-input" id="adv-name" placeholder="Full name"></div>
+      <div><div class="form-label">Role / Title</div><input class="form-input" id="adv-role" placeholder="e.g. Managing Director, Acme Capital"></div>
+    </div>
+    <div class="form-row"><div><div class="form-label">Value Contribution</div><textarea class="form-textarea" id="adv-value" placeholder="What they bring to the board..."></textarea></div></div>
+    <div class="flex-center mt8"><button class="save-btn" onclick="addAdvisory()">Add Member</button><button class="cancel-btn" style="margin-left:8px;" onclick="toggleForm('advisory-add-form')">Cancel</button></div>
+  </div>
+  <div class="edit-only hidden mb16"><button class="add-btn" onclick="toggleForm('advisory-add-form')">+ Add Member</button></div>
+  <div class="slabel mb16 mt8">Advisory Board Actions · Q2–Q3 2026</div>
+  <div id="advisory-actions" class="col" style="gap:6px;margin-bottom:24px;"></div>
+  <div id="advisory-action-add-form" class="form-box hidden mb16">
+    <div class="slabel gray">Add advisory action item</div>
+    <div class="form-row cols3">
+      <div><div class="form-label">Item</div><input class="form-input" id="aa-item" placeholder="Action item"></div>
+      <div><div class="form-label">Owner</div><input class="form-input" id="aa-owner" placeholder="e.g. David / Aubrey"></div>
+      <div><div class="form-label">Due</div><input class="form-input" id="aa-due" placeholder="e.g. Q3 2026"></div>
+    </div>
+    <div class="flex-center mt8"><button class="save-btn" onclick="addAdvisoryAction()">Add Item</button><button class="cancel-btn" style="margin-left:8px;" onclick="toggleForm('advisory-action-add-form')">Cancel</button></div>
+  </div>
+  <div class="edit-only hidden mb16"><button class="add-btn" onclick="toggleForm('advisory-action-add-form')">+ Add Action Item</button></div>
+</div>
+<!-- VISION -->
+<div id="tab-vision" class="hidden">
+  <div class="slabel mb16">Platform Map · Six Platforms</div>
+  <div id="platforms-list" class="col" style="gap:8px;margin-bottom:28px;"></div>
+  <div id="platform-add-form" class="form-box hidden mb16">
+    <div class="slabel gray">Add platform</div>
+    <div class="form-row cols3">
+      <div><div class="form-label">Platform Name</div><input class="form-input" id="pl-name" placeholder="Platform name"></div>
+      <div><div class="form-label">Phase / Timeline</div><input class="form-input" id="pl-phase" placeholder="e.g. 2027-2028"></div>
+      <div><div class="form-label">Status</div><select class="form-select" id="pl-status"><option value="ACTIVE">Active</option><option value="BUILDING">Building</option><option value="PLANNED" selected>Planned</option></select></div>
+    </div>
+    <div class="form-row"><div><div class="form-label">Companies</div><input class="form-input" id="pl-companies" placeholder="e.g. Company A · Company B"></div></div>
+    <div class="flex-center mt8"><button class="save-btn" onclick="addPlatform()">Add Platform</button><button class="cancel-btn" style="margin-left:8px;" onclick="toggleForm('platform-add-form')">Cancel</button></div>
+  </div>
+  <div class="edit-only hidden mb24"><button class="add-btn" onclick="toggleForm('platform-add-form')">+ Add Platform</button></div>
+  <div class="slabel mb16" style="color:#2E8B57;border-bottom-color:rgba(46,139,87,.27);">Africa Investment Intelligence · Week 34</div>
+  <div class="card mb24" style="padding:14px 16px;">
+    <div style="font-size:13px;color:#333;line-height:1.8;">
+      <strong style="color:#191970;">David's Dual-Track Africa Strategy:</strong><br>
+      Track 1 — Offshoring Shared Services: Rwanda + Kenya hubs for HR, marketing, accounting support across Sisu portfolio companies.<br>
+      Track 2 — Direct Investment: Public markets (single-digit PE, double-digit growth) + private stakes. Strong interest in Kenyan tea manufacturers.<br><br>
+      <strong style="color:#191970;">Iswaran Brothers Update (June 4 call):</strong> First contact completed. Ganesh + Praveen Iswaran. Company: ~120yr old Sri Lanka-based tea exporter, manufacturing in India/Sri Lanka/Nigeria, expanding into Kenya (Ganesh finalizing ~90% acquisition of tea-sourcing company). Life Plus Style Gourmet grown from ~$7.5M → $24M since 2021 acquisition. Two cooperation paths: (1) Dried/chocolate fruit CPG platform add-on, (2) US tea market expansion partnership. Gary McCullough joined — endorsed David as "very seldom seen people as focused and as driven as David." Next: structured follow-up after Alaska.<br><br>
+      <strong style="color:#191970;">Country Selection:</strong> Zambia (0% individual dividend withholding, zero capital controls since 1964) + Botswana (top governance) preferred. Avoid Zimbabwe.<br>
+      <strong style="color:#191970;">Brokers:</strong> EFG Hermes (Dubai/Egypt, omnibus) + Auerbach Grayson (New York).<br>
+      <strong style="color:#191970;">Tim Starmos:</strong> Africa Lions Fund, Dar es Salaam, Tanzania — the expert. Introduction + investor letter requested.
+    </div>
+  </div>
+  <div class="slabel mb16">Strategic Timeline</div>
+  <div id="timeline" class="col"></div>
+</div>
+</div><!-- end body -->
+<div class="footer">
+  <div class="footer-inner">
+    <div class="footer-label">Deal Discipline · Non-Negotiable</div>
+    <div class="footer-rules">
+      <div class="footer-rule"><div class="footer-dot"></div>No deal advances without Fast Kill Test.</div>
+      <div class="footer-rule"><div class="footer-dot"></div>No capital without full Delphi evaluation.</div>
+      <div class="footer-rule"><div class="footer-dot"></div>No external narrative without 1-page IC memo.</div>
+      <div class="footer-rule"><div class="footer-dot"></div>Passing is success when discipline holds.</div>
+    </div>
+    <div class="footer-stamp">SISU INVESTMENT HOLDINGS · WEEK 34 · AUGUST 15, 2026 · CONFIDENTIAL — DAVID LEWIS ONLY</div>
+  </div>
+</div>
+<script>
+const S={get:(k)=>{try{return JSON.parse(localStorage.getItem('sc-'+k));}catch{return null;}},set:(k,v)=>{try{localStorage.setItem('sc-'+k,JSON.stringify(v));}catch{}}};
+
+const VERSION='week-34';
+if(S.get('version')!==VERSION){localStorage.clear();S.set('version',VERSION);}
+
+let editMode=false;
+let openItems={};
+
+const INIT={
+  weekItems:[
+    {id:'tw0',isNew:true,urgency:'CRITICAL',dot:'#B03030',title:'Cash crisis escalates: last $100K pulled for payroll · $500K LOC with Kit Shah\'s group on the table',context:'08-13 advisor call',note:'~$200K in customer AR arrears; weekly payroll runs $50-70K. Had to pull the last $100K in available cash to cover an upcoming payroll — this is the trigger point flagged in last week\'s financing conversation. Now contemplating signing a $500,000 letter-of-credit agreement with Kit Shah\'s group to secure financial footing. Advisor guidance: assign at least two people full-time to aggressively chase outstanding AR (dedicated Wed/Thu call-and-email blocks), because "cash is king" and this kind of relentless follow-up has been survival-critical before. H1 2026 performance: revenue down ~20%, negative EBITDA over $1M — a ~$2M swing from +$1M in 2025.'},
+    {id:'tw1',isNew:true,urgency:'CRITICAL',dot:'#B03030',title:'Vendor pressure rising: Siegel &amp; Snavely notices · Harry &amp; David payments running past 45-day terms',context:'08-11 / ongoing',note:'Siegel sent notice that the company is $1,000 over terms; Snavely has also reached out on outstanding payments. Harry &amp; David — previously paying in ~34-35 days against 45-day terms — has stretched to 45-46 days on the last payment and further on the two after that; unclear if tied to a fire at H&amp;D or their interpretation of the 45-day window starting from request date vs. invoice date. Money isn\'t in doubt, timing is. Jim following up with H&amp;D for clarity; most payments now go via ACH, which removed the old float from mailing checks, so the weekly cash plan has to account for auto-drafts precisely to avoid overdrawing.'},
+    {id:'tw2',isNew:true,urgency:'HIGH',dot:'#2E8B57',title:'Jorge hired as Plant Manager · starting immediately · relocation assistance approved',context:'08-11 interview',note:'Offer accepted — Jorge can start as soon as the following Monday. Company will support his relocation from New Hampshire to cut his current 2-hour commute, and approved his pre-planned Guatemala trip (Dec 19-Jan 2) to see his parents (83 and 79). Separately, Stacey is leaving the company — kept quiet from Nick for now, no company-wide announcement yet. Nick\'s role is being redirected toward product development (e.g., making Aldi crackers cheaper) rather than plant operations; framing this carefully since a "maintenance support" label risks a poor reaction. A company-wide meeting will follow once Jorge is fully onboarded to explain the transition.'},
+    {id:'tw3',isNew:true,urgency:'HIGH',dot:'#191970',title:'M&A "hard punt" confirmed · Savor Street Foods (Pretzel) paused until Dec/Jan',context:'08-11 realignment call',note:'Explicit confirmation of last week\'s recalibration: the company is not in a position to do any deal until the core cracker business is right. Savor Street Foods (the PA pretzel company) remains the one deal of real interest but is paused, with a potential re-open around December or January. No other acquisition activity is being pursued in the meantime.'},
+    {id:'tw4',isNew:true,urgency:'HIGH',dot:'#3030AF',title:'Cracker plan sharpened: $27M revenue goal (crackers only) · two-speed model vs. South Shore · Brandon added',context:'08-11 / 08-13 strategy sessions',note:'Cracker-only revenue target refined to ~$27M over 4-5 years, deliberately separated from South Shore/manufacturing so investors see clean unit economics — manufacturing will charge branded businesses (Najame\'s, flatbreads) at co-man rates. Two-speed framing: crackers become a disciplined, sales-led, margin-controlled platform (branded retail, private label, co-man, food service as four distinct-economics lanes), while South Shore gets the heavier consumer-awareness/brand-building investment given its stronger margin/growth ceiling. Brandon added as the cracker-specific sales/category owner; broker strategy favors strong regional players over a national broker — win a credible account like Wegmans first, then use that velocity proof to expand to Giant Eagle/Fresh Market. Jim to focus on retail brands + co-man/food service so he isn\'t overloaded. Team meeting with Jim/Brandon/Ahmed/Matt targeted for the first week of September.'},
+    {id:'tw5',isNew:true,urgency:'HIGH',dot:'#C8841A',title:'Advisor critique: strategic plan document needs to shrink to a 5-8 page exec summary, 1-3yr horizon',context:'08-13 advisor call',note:'Feedback that the current plan is a "brain dump" — too long/complex for the board and co-investor audience, raising more questions than it answers. Recommendation: distill to a concise prose executive summary (5-8 pages) with charts/exhibits in an appendix, organize points in threes, and drop the 5-year horizon (called "fiction") in favor of a practical 1-3 year plan. Detailed internal version stays for sales/production teams who need the bottom-up granularity.'},
+    {id:'tw6',isNew:true,urgency:'HIGH',dot:'#C8841A',title:'Aldi cut shelf price 33% ($2.99→$1.99) · velocity flat · new water cracker SKU secured through Dec 2027',context:'08-13 performance review',note:'Despite the steep retail cut, sales velocity held flat around 5,000 cases/week — consumers weren\'t price-sensitive at that level. Company countered with a modest case-cost concession ($15.60→$15.00, ~4%) and is exploring cost reductions (e.g., blended oil) to protect the relationship while securing new Aldi water cracker business contracted through December 2027. Separately, Safeway (previously #1 customer, now #2) outsourced purchasing to a group in India, causing a real drop in business — Safeway has since called it a "blunder" and is bringing purchasing back to the US.'},
+    {id:'tw7',isNew:true,urgency:'MEDIUM',dot:'#2E8B57',title:'Aldi water cracker surge plan: hybrid Mon-Thu/Fri-Sat schedule → full week Aug 31-Sep 4 · ~45-50K cases by Labor Day',context:'08-13 production planning',note:'Two consecutive weeks of Mon-Thu regular orders (Safeway, Whole Foods) + Fri-Sat dedicated Aldi water cracker runs, then a full water-cracker week Aug 31-Sep 4, targeting ~45,000-50,000 cases by Labor Day (current baseline ~19,900 + ~34,000 after the weekend runs + the full week). Contingent on Chase/Oliver packaging component delivery. Separately, order-entry failures (unvalidated required dates, portal updates skipped in favor of ad hoc email) caused fines and shortages on Safeway/GFI — new pre-entry verification workflow being implemented (Christina/Jimmy/Kevin confirm materials and dates before entry; all date changes go through the client portal directly).'},
+    {id:'tw8',isNew:true,urgency:'MEDIUM',dot:'#B03030',title:'Box shortages hit gift baskets, "pepper" line (3,000 cases halted), and a Safeway water cracker order',context:'08-10 ops call',note:'Gourmet gift baskets: ~50% of a 2,000-unit order complete, rest waiting on more boxes. Pepper product line: 3,000 cases fully halted, no boxes at all. Safeway water cracker order: new packaging (Albertsons recycling logo + updated Prop 65 warning) only approved last Friday, creating a 7-10 day procurement lead time — compounded by needing to avoid ordering old packaging that can\'t ship after September under new regulations. Team agreed production scheduling must tie directly to confirmed material receipt going forward.'},
+    {id:'tw9',isNew:true,urgency:'MEDIUM',dot:'#2E8B57',title:'Harry &amp; David 5oz box switch: ~10min changeovers (from 1.5-2hrs) · half-penny/unit passed to client',context:'08-10 ops call',note:'Supplier Shama can consolidate board purchasing with an existing Aldi flatbread order for a half-penny-to-penny/box saving, and the smaller box slashes machine changeover time dramatically, cutting waste and enabling same-day multi-product runs. Despite H&amp;D\'s (Leroy\'s) request for a full price cut, the team is offering only a half-penny/unit reduction and retaining the rest to protect margins against rising material/freight costs. Case-pack change (to 24-count) to be decided alongside this, planned for next year.'},
+    {id:'tw10',isNew:true,urgency:'MEDIUM',dot:'#2BBF6C',title:'Employee benefits renewal: only 1.5% premium increase to staff despite double-digit market trend',context:'08-10 ops call · Lander',note:'Total cost to the company rose ~3%, but only 1.5% passed to employees. Dental moving from Blue Cross Blue Shield to MetLife (annual max $1,500→$1,750). New voluntary vision and accident insurance (Mutual of Omaha) plans added, contingent on ~5 employees minimum participation. Open enrollment session held Wednesday.'},
+    {id:'tw11',isNew:true,urgency:'MEDIUM',dot:'#C8841A',title:'Spring Foods low-carb cracker: current dough formula incompatible with machinery',context:'08-10 ops call',note:'Client\'s starch-and-protein-powder dough lacks the gluten needed for Venus\'s "knife" style mixers. Fix is adding flour, but that\'s a decision point for the client\'s "no-carb" claim — team is presenting the flour requirement as a clear yes/no rather than absorbing more delay on their own dollar.'},
+    {id:'tw12',isNew:true,urgency:'MEDIUM',dot:'#2BBF6C',title:'YPO Greece/Africa trip uncertain · may cancel to stay accessible during plant manager transition',context:'08-13 travel call',note:'David may cancel the Africa (Nairobi) leg and possibly Greece too, given the imminent plant manager change requiring his presence. If Africa is canceled, Emirates and Chicago-Nairobi-Chicago tickets need unwinding and YPO refund options explored immediately. Decision expected within the week. Separately: Zurich/Klosters (Jan 24-29) fare being watched with a $3,200 trigger, book by October if not met; Economic Club dues + Silverado hotel ($990) paid via Amex this week; Noah\'s cello lessons being set up at Gasey School of Music (individual + group format, working around soccer and Jacob\'s violin schedule).'},
+    {id:'tw13',urgency:'MEDIUM',dot:'#2BBF6C',title:'Board governance: attendance policy still drafting · jacket sizing bottlenecked on Joyce',context:'Ongoing',note:'Joyce remains the final holdout on both her board meeting confirmation and jacket size — David speaking with her directly. Corey\'s XL and David\'s own size (tentatively Large) still need final in-person confirmation. Embroidery vendor and Arc\'teryx order plan unchanged from last week.'},
+    {id:'tw14',urgency:'HIGH',dot:'#3030AF',title:'New banker relationship: CLA Meridian Capital (Randy &amp; Patrick)',context:'Ongoing',note:'Sell-side/buy-side advisory + capital raising, $50-250M EV sweet spot. One-pager sent; awaiting their 2-pager on verticals and key contacts. Lower priority now given the confirmed M&amp;A pause.'},
+    {id:'tw15',urgency:'CRITICAL',dot:'#191970',title:'First Choice (Bragg) Q3 exit · 15-30 day financing gap · biweekly Tue check-ins',context:'Ongoing · Bragg',note:'Bragg\'s Sept 30 deadline to remove the PNC guarantee is non-negotiable, but the bank term loan repaying them needs finalized Q3 financials that land 15-30 days later. Now running in parallel with the fresh $500K Kit Shah LOC conversation above — both are live financing tracks.'},
+    {id:'tw16',urgency:'HIGH',dot:'#2E8B57',title:'Loblaw packaging overhaul agreed · retailer planogram gap pushes wider box to Q1 next year',context:'Ongoing',note:'Loblaw is also flagged this week as one of the lowest-margin accounts, hampered by a unique packaging configuration causing higher waste and slower changeovers — reinforces the case for the wider-box transition once the planogram window opens.'},
+    {id:'tw17',urgency:'MEDIUM',dot:'#2BBF6C',title:'South Shore: "Puff Club" affiliate program + CTV test live · gets the heavier brand-investment lane',context:'Ongoing',note:'Confirmed this week as the deliberately higher-spend, consumer-awareness bet versus the sales-led cracker business — David and Matt/Ahmed to build a dedicated South Shore business plan after the cracker plan is finalized.'},
+    {id:'tw18',urgency:'HIGH',dot:'#3030AF',title:'Sisu Management Company LLC · Shared Services rename · S corp filing',context:'Counsel · CLA',note:'S corp, David 100% owned. Employs team, management fees, invoices opcos at cost +10-15%. Team: Brandon, Ahmad, Lander, Nima, James Ward (CFO candidate). Keep Venus as C corp (QSBS).'},
+    {id:'tw19',urgency:'LOW',dot:'#2BBF6C',title:'Personal operating system audit: consolidating SharePoint/OneDrive/Notion/journals',context:'08-13 self-assessment',note:'David mapping out a fragmented personal/business info stack (two SharePoints, two OneDrives, Notion with Aubrey, 20+ Moleskine journals since 2003, Remarkable) with a goal of consolidating. Low urgency, background context for future systems work.'},
+    {id:'tw20',urgency:'LOW',dot:'#777672',title:'RMCF · Disciplined position-building',context:'Public markets · Nasdaq: RMCF',note:'Long-duration. Patient accumulation. No urgency.'},
+  ],
+  actionItems:[
+    {id:1,title:'David · Assign 2 people to dedicated AR collection (Wed/Thu call-and-email blocks)',due:'This week',urgency:'CRITICAL',owner:'David',detail:'Aggressively chase the ~$200K in outstanding customer receivables per advisor guidance — cash collection is the top survival lever right now.'},
+    {id:2,title:'David · Decide on signing the $500K Kit Shah LOC agreement',due:'TBD',urgency:'CRITICAL',owner:'David',detail:'Trigger point reached after pulling the last $100K reserve for payroll.'},
+    {id:3,title:'Jim · Get clarity from Harry &amp; David on payment timing (request date vs. invoice date)',due:'TBD',urgency:'CRITICAL',owner:'Jim',detail:'Confirm whether the 45-day term is being calculated differently than expected; needed for accurate cash forecasting.'},
+    {id:4,title:'David · Consult Lander, finalize Jorge hire, prepare company-wide transition meeting',due:'This week',urgency:'HIGH',owner:'David',detail:'Provide relocation assistance; schedule the all-hands meeting explaining the plant manager transition once Jorge is onboarded.'},
+    {id:5,title:'David · Step away from the strategic plan doc 1-2 days, then redraft as a 5-8 page exec summary',due:'TBD',urgency:'HIGH',owner:'David',detail:'Organize in threes, 1-3 year horizon, charts/exhibits in an appendix. Send to advisor for review once drafted.'},
+    {id:6,title:'David · Send Brandon the current cracker business plan · share cracker strategy with the team',due:'TBD',urgency:'HIGH',owner:'David',detail:'Introduce Brandon\'s role as cracker sales/category owner in the coming weeks.'},
+    {id:7,title:'David · Pull SKU-level profitability + conversion-time data across the cracker portfolio',due:'Next week',urgency:'HIGH',owner:'David',detail:'Use actual operating economics (199 SKUs, 48 formulas, 33 packs, 13-14 cutters) to finalize the cracker business plan rather than category ambition.'},
+    {id:8,title:'David · Schedule team meeting (Jim, Brandon, Ahmed/Matt) to map cracker rollout',due:'First week of September',urgency:'HIGH',owner:'David',detail:'Align on account ownership and the four-lane growth model before the push starts.'},
+    {id:9,title:'Brandon · Send shortlist of regional/account-specific brokers + target accounts',due:'TBD',urgency:'HIGH',owner:'Brandon',detail:'Favor strong regional brokers over a national one, aligned with the concentrated-doors-first strategy (Wegmans as proof point).'},
+    {id:10,title:'Brandon · Send David a list of high-level category data needs (Nielsen or similar)',due:'Very shortly',urgency:'MEDIUM',owner:'Brandon',detail:'David wants to define exactly what data is needed before buying an ongoing subscription.'},
+    {id:11,title:'Jim · Communicate Safeway/gift-basket production delays to Christina · send costing analysis on 5oz box',due:'TBD',urgency:'MEDIUM',owner:'Jim',detail:'Share the box-switch savings analysis with Matt, Nick, Kat, and Stacey.'},
+    {id:12,title:'Nick · Send tentative baking schedule + shipper parts list to Christina/Kevin/Jimmy',due:'TBD',urgency:'MEDIUM',owner:'Nick',detail:'Flag which items depend on box arrivals; document the finalized 3-week production schedule (hybrid weeks + full water-cracker week Aug 31-Sep 4).'},
+    {id:13,title:'Team · Implement pre-entry order verification for Safeway/GFI · update client portals directly',due:'TBD',urgency:'MEDIUM',owner:'Christina / Jimmy / Kevin',detail:'Print and confirm materials/dates before order entry; stop using ad hoc email in place of portal updates.'},
+    {id:14,title:'Matt · Contact Sentinel (Brendan) to confirm minimum participation for new vision/accident plans',due:'TBD',urgency:'MEDIUM',owner:'Matt',detail:'Needed to finalize whether the voluntary benefit additions can be offered.'},
+    {id:15,title:'Lander · Distribute finalized open enrollment materials ahead of Wednesday session',due:'Before Wednesday',urgency:'MEDIUM',owner:'Lander',detail:'Cover dental (MetLife) change and new voluntary vision/accident options.'},
+    {id:16,title:'Aubrey · Decide Greece/Africa trip fate with David · unwind tickets if Africa is canceled',due:'This week',urgency:'MEDIUM',owner:'Aubrey',detail:'If canceled, immediately query YPO refund/date-change options and prepare Emirates/Chicago-Nairobi-Chicago cancellation.'},
+    {id:17,title:'Aubrey · Set Zurich fare watcher ($3,200 trigger) · pay Economic Club + Silverado via Amex',due:'Friday',urgency:'MEDIUM',owner:'Aubrey',detail:'Book in October if the trigger isn\'t met by then. Also research Zurich airport hotel with shuttle for the last night.'},
+    {id:18,title:'Aubrey · Price Hertz rental for Grappler\'s Retreat ground transport vs. Uber/shuttle',due:'TBD',urgency:'MEDIUM',owner:'Aubrey',detail:'Shuttle refund vendor remains nonresponsive; Hertz may be simpler/cheaper for the full SFO-STS-event loop.'},
+    {id:19,title:'Aubrey · Email Gasey School of Music for Noah\'s cello (individual + group format)',due:'TBD',urgency:'MEDIUM',owner:'Aubrey',detail:'Coordinate around soccer (Mon/Wed/Sun) and Jacob\'s violin (Tue/Thu); loop in Keish.'},
+    {id:20,title:'David · Talk to Joyce today for board meeting confirmation + jacket size',due:'Today',urgency:'MEDIUM',owner:'David',detail:'Final holdout blocking both the board meeting lock and the jacket order.'},
+    {id:21,title:'David · Try on jacket to confirm size · draft board attendance policy language',due:'TBD',urgency:'LOW',owner:'David',detail:'Tentatively Large; needs in-person confirmation.'},
+  ]
+  ,  secondaryDeals:[
+    {name:"Nature\'s Intent",gate:'SCREEN',note:''},
+    {name:"Matt\'s Cookies",gate:'SCREEN',note:''},
+    {name:'Fantasy Baking',gate:'SCREEN',note:''},
+  ],
+  banking:[
+    {name:'PNC Bank',contact:'Jeff Martinez',type:'Primary LOC · First Choice guarantee · Q3 refinancing required',urgency:'High',urgencyColor:'#B03030',borderColor:'#B03030',notes:'JULY 7 UPDATE: First Choice (Bragg) deadline of Sept 30 to remove the PNC guarantee remains non-negotiable, but the new term loan (which repays Bragg) needs finalized Q3 financials — those land 15-30 days AFTER that deadline. Vendor payment-term extensions (30→60-90 days) have kept the remaining $100K PNC line untouched as a last resort. Bragg sending an abridged term sheet/loan docs Thursday morning; biweekly Tuesday 3:00-3:30pm check-ins now in place to manage the gap. Subordinated note structure for 10% buyout still on the table (2-year payout outside bank loan).'},
+    {name:'Wintrust',contact:'Carlos Cardenas, Group SVP',type:'$2.9M financing package · Kit Shah buyout integration',urgency:'High',urgencyColor:'#B03030',borderColor:'#2E8B57',notes:'$2M term refinance + $270K Kit Shah buyout + $2M LOC package. Requires 2 strong performance quarters post-down quarter. Carlos reviewing. ccardenas@wintrust.com · 312-447-7353'},
+    {name:'BMO',contact:'Via Adela Cepeda',type:'SBA Refinance Track + End-of-Month Conversation',urgency:'High',urgencyColor:'#B03030',borderColor:'#3030AF',notes:'Pursuing SBA loan to halve monthly debt service. BMO wants end-of-month conversation contingent on June trajectory. May likely loses money; June must be positive. Preliminary June 30 review to show open orders and ramp as underwriting signals. Target: term sheet by end of June.'},
+  ],
+  portfolioStats:[
+    {label:'YTD Net Sales',value:'$2.87M',sub:'Q1 2026 (trough)',accent:'#191970'},
+    {label:'AP Overdue',value:'~$280K',sub:'Shawmut $250K + Catania $30K',accent:'#B03030'},
+    {label:'H&amp;D "3C" Confirmed',value:'31-32K cases',sub:'All 13 truckloads · 1-2 more possible',accent:'#2E8B57'},
+    {label:'2026 Target',value:'$25M+',sub:'15–18% EBITDA',accent:'#191970'},
+  ],
+  ogsm:[
+    {code:'01',label:'Growth',headline:'$25M+ net sales',detail:'Branded snack crackers via Dot Foods + Shamit. Topco October launch window. Westminster acquisition + Walmart JV. South Shore DTC scaling. Harry & David, Safeway, Victory driving near-term revenue.'},
+    {code:'02',label:'Profitability',headline:'June break-even $1.2-1.4M/month',detail:'PNC $1.5-2M ask covers 20-day runway. SBA loan halves monthly debt service. 24-hour shifts under consideration. Marketing spend paused until cash improves.'},
+    {code:'03',label:'Reliability',headline:'Forecast accuracy · OTIF · Nick transition',detail:'Nick accepted outside role — head mechanic + plant manager being recruited urgently. Production planning model iteration 4-5. GS1-128 June 12 deadline critical.'},
+    {code:'04',label:'Maturity',headline:'Named process owners · Operating cadence',detail:'Matt owns master KPI workbook. Darla\'s AI-generated quality dashboard as model. Department-level reports for monthly meetings. Claude token management practices being deployed.'},
+  ],
+  brands:[
+    {name:'South Shore',desc:'Ancient grain puff snacks · DTC marketing launched this week'},
+    {name:'Mariner',desc:'Snack crackers · Branded + private label · 30-40% outreach response rate'},
+    {name:'Capecchio',desc:'Entertainment and water crackers'},
+    {name:"Nejaime\'s",desc:'Flatbreads · Clamshell packaging for Albertsons July meeting'},
+  ],
+  capitalLayers:[
+    {num:1,name:'Permanent Sisu Capital',status:'ACTIVE',detail:'Balance sheet. Holds and compounds indefinitely. Never sells unless economics or people change.'},
+    {num:2,name:'Venus Acquisition Holdings SPV',status:'ACTIVE',detail:'Partners Crackers + Westminster + proprietary targets. SPV structure for direct investor participation.'},
+    {num:3,name:'Sisu Shared Services (SSS)',status:'BUILDING',detail:'S corp, David 100% owned. Employs team. Collects management fees. Invoices opcos at cost +10-15%. Leadership: Brandon (Sales), Ahmad (Marketing), Lander (HR), Nima (DSC), James Ward (CFO candidate).'},
+    {num:4,name:'Farm Team (Public Markets)',status:'PLANNED',detail:'Long-term minority positions in undervalued public companies. Launch late 2026. RMCF is the first thesis.'},
+  ],
+  advisoryMembers:[
+    {name:'Adela Cepeda',role:'Corporate Director · Financial Governance',value:'Banking introductions, capital structure, board governance. Introduced Wintrust and BMO.'},
+    {name:'Joyce Johnson-Miller',role:'CIO, Pacific Gate Capital',value:'Capital strategy, SPV design, private equity and credit investor alignment.'},
+    {name:'Cory L. Nettles',role:'Generation Growth Capital · PE Investor',value:'Deal flow, lower middle market platform expansion. Former Wisconsin Secretary of Commerce.'},
+    {name:'Gary E. McCullough',role:'Former CEO · Corporate Director',value:'Operator mentorship, CEO succession planning. Joined Iswaran Brothers first call June 4 — endorsed David directly to Ganesh/Praveen. Boards: TransDigm, Commercial Metals, Freeman Companies.'},
+    {name:'Ben Mascarello',role:'CEO, Genera · Packaging & Ops',value:'Manufacturing AI, packaging design, M&A integration. Former COO Novolex — 14 acquisitions.'},
+    {name:'Lander R. Brown',role:'Human Capital Strategist',value:'Talent architecture, Shared Services structure, M&A integration. Leading head mechanic + plant manager recruiting. AI governance principles deployed company-wide.'},
+    {name:'Timothy E. Waters',role:'COO, SF Conservation Corps',value:'Staff feedback loops, upskilling plans, culture and performance systems. Harvard MBA.'},
+    {name:'Lemuel Seabrook',role:'Retired Banking Exec · BMO Managing Director',value:'Alternative investments, derivatives, municipal finance, risk management. University of Chicago.'},
+    {name:'Ahmad Islam',role:'CMO, Venus Brands · Brand & Marketing',value:'Brand strategy, social media, content, digital marketing across Venus Brands portfolio. South Shore DTC marketing launch this week.'},
+  ],
+  advisoryActions:[
+    {item:'CLA Meridian Capital (Randy &amp; Patrick) — send one-pager, evaluate CPG banker connection',owner:'David',due:'This week'},
+    {item:'First Choice (Bragg) refinancing — close 15-30 day timing gap vs. Sept 30 deadline',owner:'David / Bragg',due:'Biweekly Tue check-ins'},
+    {item:'Kit Shah buyout + debt restructure — simultaneous close target Q3',owner:'David / Counsel',due:'~Sept 30'},
+    {item:'Head mechanic + plant manager recruiting — urgent (Nick transition)',owner:'Lander',due:'Interview mode this week'},
+    {item:'Westminster Crackers — 1-page IC memo, Fast Kill Test, co-investor structure',owner:'David',due:'Ongoing'},
+    {item:'Iswaran Brothers structured follow-up — Sisu presentation prepared',owner:'David / Gary',due:'Ongoing'},
+    {item:'Sisu Management Company LLC — file articles + operating agreement',owner:'David / Counsel',due:'Ongoing'},
+    {item:'James Ward coffee meeting — in-person follow-up',owner:'Aubrey',due:'TBD'},
+    {item:'Arc\'teryx Atom Hoodies (12-15) · Direct purchase + Chicago embroidery',owner:'Aubrey',due:'October'},
+    {item:'Sisu LinkedIn ownership — Aubrey drafts, David reviews',owner:'Aubrey / David',due:'Ongoing'},
+    {item:'RMCF position-building and thesis development',owner:'David',due:'Ongoing'},
+  ],
+  platforms:[
+    {name:'Venus Acquisition Holdings',phase:'Scale 2025–2026',status:'ACTIVE',companies:'Venus Brands (anchor) · Westminster Crackers (primary diligence) · Proprietary targets'},
+    {name:'Health Care Platform',phase:'Late 2026 / 2027',status:'PLANNED',companies:''},
+    {name:'Industrial Platform',phase:'Late 2026 / 2027',status:'PLANNED',companies:''},
+    {name:'Tech & Data Platform',phase:'2027–2028',status:'PLANNED',companies:''},
+    {name:'Financial Services Platform',phase:'2027–2028',status:'PLANNED',companies:''},
+    {name:'Special Situations Platform',phase:'Opportunistic',status:'PLANNED',companies:''},
+  ],
+  timeline:[
+    {years:'2024–2025',label:'Build & Prove',status:'DONE',current:false,detail:'Modernize Venus. Install systems and KPIs. Prove the model through disciplined execution and capital efficiency.'},
+    {years:'2025–2026',label:'Scale',status:'NOW',current:true,detail:'Branded cracker launch via Dot Foods. Westminster acquisition in progress. South Shore DTC scaling. Cash crunch managed through PNC + SBA. Nick transition — new leadership structure in recruitment.'},
+    {years:'2026–2027',label:'Compound',status:'PLANNED',current:false,detail:'Execute 2-3 tuck-ins under Venus. Westminster closes. Finalize capital architecture. Launch Farm Team. Strengthen shared services and leadership depth.'},
+    {years:'2027–2028',label:'Institutionalize',status:'PLANNED',current:false,detail:'Integrate and optimize bolt-ons. Close second platform acquisition. Expand investor partnerships and shared governance systems.'},
+    {years:'2028–2029',label:'Elevate',status:'PLANNED',current:false,detail:'Operate multiple high-performing platforms. Balanced private/public engine. Scale global reach and institutional credibility.'},
+  ],
+  actionStatuses:{},
+};
+function loadData(key){const saved=S.get(key);return saved!==null?saved:JSON.parse(JSON.stringify(INIT[key]));}
+let data={
+  weekItems:loadData('weekItems'),
+  actionItems:loadData('actionItems'),
+  secondaryDeals:loadData('secondaryDeals'),
+  banking:loadData('banking'),
+  portfolioStats:loadData('portfolioStats'),
+  ogsm:loadData('ogsm'),
+  brands:loadData('brands'),
+  capitalLayers:loadData('capitalLayers'),
+  advisoryMembers:loadData('advisoryMembers'),
+  advisoryActions:loadData('advisoryActions'),
+  platforms:loadData('platforms'),
+  timeline:loadData('timeline'),
+  actionStatuses:loadData('actionStatuses'),
+};
+function save(key){S.set(key,data[key]);}
+function pill(type){
+  const labels={CRITICAL:'Critical',HIGH:'High',MEDIUM:'Medium',ACTIVE:'Active',BUILDING:'Building',PLANNED:'Planned',DONE:'Done',NOW:'Now ←',PRIMARY:'Primary ★',SCREEN:'Screening',WATCH:'Watch',COMPLETE:'Complete',INPROG:'In Progress',PUBLIC:'Public Mkts',CLOSED:'Closed'};
+  return `<span class="pill pill-${type}">${labels[type]||type}</span>`;
+}
+function switchTab(id,btn){
+  document.querySelectorAll('[id^="tab-"]').forEach(t=>t.classList.add('hidden'));
+  document.getElementById('tab-'+id).classList.remove('hidden');
+  document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+}
+function toggleEdit(){
+  editMode=!editMode;
+  const btn=document.getElementById('edit-toggle');
+  btn.classList.toggle('on',editMode);
+  btn.textContent=editMode?'✓ Edit Mode On':'Edit Mode';
+  document.querySelectorAll('.edit-only').forEach(el=>el.classList.toggle('hidden',!editMode));
+  renderAll();
+}
+function toggleForm(id){document.getElementById(id).classList.toggle('hidden');}
+function toggleItem(key,id){openItems[key+id]=!openItems[key+id];renderAll();}
+function toggleStatus(key){
+  const s=data.actionStatuses;
+  s[key]=s[key]==='done'?null:'done';
+  if(!s[key])delete s[key];
+  save('actionStatuses');
+  updateDoneCount();
+  renderAll();
+}
+function updateDoneCount(){
+  const done=Object.values(data.actionStatuses).filter(v=>v==='done').length;
+  const el=document.getElementById('done-count');
+  el.textContent=done>0?done+' completed':'';
+}
+function renderWeekItems(){
+  const c=document.getElementById('week-items');
+  const allActive=data.weekItems.filter(item=>data.actionStatuses[item.id]!=='done');
+  if(allActive.length===0){c.innerHTML='<div style="padding:20px;text-align:center;color:#777672;font-style:italic;">All items completed — check the Completed tab.</div>';return;}
+
+  const newItems=allActive.filter(item=>item.isNew);
+  const carriedItems=allActive.filter(item=>!item.isNew);
+
+  function renderItem(item){
+    const isOpen=openItems['week'+item.id];
+    const dimmed=!item.isNew;
+    return `<div style="background:${item.isNew?'#fff':'#FAFAF9'};border:1px solid ${isOpen?item.dot+'66':item.isNew?'#C8C7C4':'#DDDCDA'};border-left:5px solid ${dimmed?item.dot+'99':item.dot};border-radius:4px;padding:13px 16px;opacity:${dimmed?.85:1};">
+      <div class="flex-between" style="align-items:center;">
+        <div class="flex-center" style="flex:1;min-width:0;">
+          <input type="checkbox" onchange="toggleStatus('${item.id}')" style="width:15px;height:15px;accent-color:#2BBF6C;flex-shrink:0;"/>
+          <div onclick="openItems['week${item.id}']=!openItems['week${item.id}'];renderAll();" style="cursor:pointer;">
+            <div style="font-size:14px;color:${dimmed?'#444':'#191970'};font-weight:700;">${item.title}</div>
+            <div style="font-size:11px;color:#777672;font-family:monospace;margin-top:2px;">${item.context}</div>
+          </div>
+        </div>
+        <div class="flex-center" style="flex-shrink:0;">
+          ${pill(item.urgency)}
+          ${editMode?`<button class="del-btn" onclick="deleteWeekItem('${item.id}')" style="margin-left:6px;">✕</button>`:''}
+          <span style="font-size:11px;color:#777672;cursor:pointer;margin-left:6px;" onclick="openItems['week${item.id}']=!openItems['week${item.id}'];renderAll();">${isOpen?'▲':'▼'}</span>
+        </div>
+      </div>
+      ${isOpen?`<div style="margin-top:10px;padding-top:10px;border-top:1px solid #ECEAE8;font-size:13px;color:#333;line-height:1.6;">${item.note}</div>`:''}
+    </div>`;
+  }
+
+  let html='';
+
+  if(newItems.length>0){
+    html+=`<div style="display:flex;align-items:center;gap:10px;margin-bottom:10px;">
+      <div style="font-size:9px;letter-spacing:.3em;text-transform:uppercase;font-family:monospace;font-weight:700;color:#2BBF6C;white-space:nowrap;">★ New This Week</div>
+      <div style="flex:1;height:2px;background:linear-gradient(to right,rgba(43,191,108,.5),transparent);border-radius:1px;"></div>
+    </div>`;
+    html+=newItems.map(renderItem).join('');
+  }
+
+  if(carriedItems.length>0){
+    html+=`<div style="display:flex;align-items:center;gap:10px;margin:${newItems.length>0?'20px':0} 0 10px;">
+      <div style="flex:1;height:1px;background:#C8C7C4;"></div>
+      <div style="font-size:9px;letter-spacing:.25em;text-transform:uppercase;font-family:monospace;font-weight:700;color:#999;white-space:nowrap;padding:0 4px;">↩ Carried Over · Still Active</div>
+      <div style="flex:1;height:1px;background:#C8C7C4;"></div>
+    </div>`;
+    html+=carriedItems.map(renderItem).join('');
+  }
+
+  c.innerHTML=html;
+}
+function renderActionItems(){
+  const c=document.getElementById('action-items');
+  const active=data.actionItems.filter(item=>data.actionStatuses['action-'+item.id]!=='done');
+  if(active.length===0){c.innerHTML='<div style="padding:20px;text-align:center;color:#777672;font-style:italic;">All action items completed — check the Completed tab.</div>';return;}
+  c.innerHTML=active.map((item,i)=>{
+    const isOpen=openItems['action'+item.id];
+    return `<div style="background:#fff;border:1px solid ${isOpen?'#2E8B5744':'#C8C7C4'};border-radius:4px;overflow:hidden;">
+      <div style="padding:12px 16px;display:flex;justify-content:space-between;align-items:center;gap:10px;background:${isOpen?'#ECEAE8':'#fff'};">
+        <div class="flex-center" style="flex:1;">
+          <input type="checkbox" onchange="toggleStatus('action-${item.id}')" style="width:15px;height:15px;accent-color:#2BBF6C;flex-shrink:0;"/>
+          <div>
+            <div style="font-size:13px;color:#191970;font-weight:700;">${item.title}</div>
+            <div style="font-size:11px;color:#777672;font-family:monospace;margin-top:1px;">Owner: ${item.owner} · Due: ${item.due}</div>
+          </div>
+        </div>
+        <div class="flex-center" style="flex-shrink:0;cursor:pointer;" onclick="openItems['action${item.id}']=!openItems['action${item.id}'];renderAll();">
+          ${pill(item.urgency)}
+          ${editMode?`<button class="del-btn" onclick="event.stopPropagation();deleteActionItem(${item.id})" style="margin-left:4px;">✕</button>`:''}
+          <span style="font-size:11px;color:#777672;margin-left:6px;">${isOpen?'▲':'▼'}</span>
+        </div>
+      </div>
+      ${isOpen?`<div style="padding:12px 16px;border-top:1px solid #C8C7C4;font-size:13px;color:#333;line-height:1.6;">${item.detail}</div>`:''}
+    </div>`;
+  }).join('');
+}
+function renderCompleted(){
+  const c=document.getElementById('completed-items');
+  const doneWeek=data.weekItems.filter(item=>data.actionStatuses[item.id]==='done');
+  const doneAction=data.actionItems.filter(item=>data.actionStatuses['action-'+item.id]==='done');
+  if(doneWeek.length===0&&doneAction.length===0){
+    c.innerHTML='<div style="padding:40px;text-align:center;color:#777672;font-style:italic;font-size:14px;">No completed items yet. Check items off in This Week or Action Items to move them here.</div>';
+    return;
+  }
+  let html='';
+  if(doneWeek.length>0){
+    html+=`<div class="slabel mb12" style="color:#2E8B57;border-bottom-color:rgba(46,139,87,.27);">This Week · Completed (${doneWeek.length})</div>`;
+    html+=doneWeek.map(item=>`
+      <div style="background:#ECEAE8;border:1px solid #C8C7C4;border-left:5px solid #2E8B57;border-radius:4px;padding:11px 16px;margin-bottom:6px;opacity:.75;">
+        <div class="flex-between" style="align-items:center;">
+          <div class="flex-center">
+            <input type="checkbox" checked onchange="toggleStatus('${item.id}')" style="width:15px;height:15px;accent-color:#2BBF6C;flex-shrink:0;"/>
+            <div>
+              <div style="font-size:13px;color:#555;font-weight:700;text-decoration:line-through;">${item.title}</div>
+              <div style="font-size:11px;color:#999;font-family:monospace;">${item.context}</div>
+            </div>
+          </div>
+          <span class="pill pill-COMPLETE">Done</span>
+        </div>
+      </div>`).join('');
+    html+='<div style="height:16px;"></div>';
+  }
+  if(doneAction.length>0){
+    html+=`<div class="slabel mb12" style="color:#2E8B57;border-bottom-color:rgba(46,139,87,.27);">Action Items · Completed (${doneAction.length})</div>`;
+    html+=doneAction.map(item=>`
+      <div style="background:#ECEAE8;border:1px solid #C8C7C4;border-radius:4px;padding:11px 16px;margin-bottom:6px;opacity:.75;">
+        <div class="flex-between" style="align-items:center;">
+          <div class="flex-center">
+            <input type="checkbox" checked onchange="toggleStatus('action-${item.id}')" style="width:15px;height:15px;accent-color:#2BBF6C;flex-shrink:0;"/>
+            <div>
+              <div style="font-size:13px;color:#555;font-weight:700;text-decoration:line-through;">${item.title}</div>
+              <div style="font-size:11px;color:#999;font-family:monospace;">Owner: ${item.owner} · Due: ${item.due}</div>
+            </div>
+          </div>
+          <span class="pill pill-COMPLETE">Done</span>
+        </div>
+      </div>`).join('');
+  }
+  c.innerHTML=html;
+}
+function renderPrimaryDeal(){
+  const d=data.primaryDeal||{name:'Partners Crackers',location:'Seattle, WA',stage:'Diligence',gate:'Fast Kill Test pending',contacts:'Cara Figgins · Greg Maestretti',notes:'Highest priority acquisition. Strengthens footprint, customer base, and operational capacity under Venus Acquisition Holdings. No capital without Delphi evaluation.',next:'Complete Delphi evaluation. Draft 1-page IC memo. Advance SPV structure.'};
+  const isOpen=openItems['primary'];
+  document.getElementById('primary-deal').innerHTML=`
+    <div class="card highlight">
+      <div onclick="toggleItem('primary',0)" style="cursor:pointer;display:flex;justify-content:space-between;align-items:flex-start;gap:12px;">
+        <div style="flex:1;">
+          <div class="flex-center mb8"><span style="font-size:18px;color:#2E8B57;">★</span><span style="font-size:17px;color:#191970;font-weight:700;">${d.name}</span>${pill('PRIMARY')}</div>
+          <div style="font-size:11px;color:#777672;font-family:monospace;">${d.location} · Stage: ${d.stage} · Gate: ${d.gate}</div>
+        </div>
+        <span style="font-size:11px;color:#777672;">${isOpen?'▲':'▼'}</span>
+      </div>
+      ${isOpen?`<div style="margin-top:14px;padding-top:14px;border-top:1px solid #C8C7C4;">
+        <div style="font-size:13px;color:#333;line-height:1.6;margin-bottom:10px;">${d.notes}</div>
+        <div style="font-size:11px;color:#777672;font-family:monospace;margin-bottom:10px;">Contacts: ${d.contacts}</div>
+        <div style="padding:10px 14px;background:#ECEAE8;border:1px solid #C8C7C4;border-radius:3px;font-size:12px;color:#333;"><strong>Next:</strong> ${d.next}</div>
+        ${editMode?`<div class="mt12"><button class="edit-btn" onclick="editPrimaryDeal()">Edit Primary Deal</button></div>`:''}
+      </div>`:''}
+    </div>`;
+}
+function renderSecondaryDeals(){
+  const tbody=document.getElementById('secondary-deals');
+  tbody.innerHTML=data.secondaryDeals.map((d,i)=>`
+    <tr>
+      <td style="font-weight:700;color:#191970;">${d.name}</td>
+      <td>${pill(d.gate)}</td>
+      <td style="font-size:12px;color:#777672;font-style:italic;">${d.note||'—'}</td>
+      ${editMode?`<td><button class="del-btn" onclick="deleteSecondaryDeal(${i})">✕</button></td>`:''}
+    </tr>`).join('');
+  document.querySelectorAll('.edit-only').forEach(el=>el.classList.toggle('hidden',!editMode));
+}
+function renderPublicMarkets(){
+  const rm={name:'Rocky Mountain Chocolate Factory',ticker:'Nasdaq: RMCF',thesis:'Take-private turnaround',ceo:'Jeffrey Geygan (activist-aligned)',signals:['Activist-aligned governance already in the CEO seat','Margin inflection underway via dynamic pricing','Cocoa cost tailwind normalizing'],approach:'Disciplined position-building. Long-duration lens. No urgency.'};
+  const isOpen=openItems['rmcf'];
+  document.getElementById('public-markets-section').innerHTML=`
+    <div class="card" style="border:1px solid rgba(90,62,138,.27);">
+      <div onclick="toggleItem('rmcf',0)" style="cursor:pointer;display:flex;justify-content:space-between;align-items:flex-start;gap:12px;">
+        <div style="flex:1;">
+          <div class="flex-center mb8"><span style="font-size:16px;color:#5a3e8a;">◈</span><span style="font-size:17px;color:#191970;font-weight:700;">${rm.name}</span>${pill('PUBLIC')}</div>
+          <div style="font-size:11px;color:#777672;font-family:monospace;">${rm.ticker} · ${rm.thesis}</div>
+        </div>
+        <span style="font-size:11px;color:#777672;">${isOpen?'▲':'▼'}</span>
+      </div>
+      ${isOpen?`<div style="margin-top:14px;padding-top:14px;border-top:1px solid #C8C7C4;">
+        <div style="font-size:12px;color:#333;margin-bottom:10px;">CEO: ${rm.ceo}</div>
+        <ul style="margin:0 0 12px 0;padding-left:18px;">${rm.signals.map(s=>`<li style="font-size:13px;color:#333;line-height:1.7;">${s}</li>`).join('')}</ul>
+        <div style="padding:10px 14px;background:#ECEAE8;border:1px solid #C8C7C4;border-radius:3px;font-size:12px;color:#333;">${rm.approach}</div>
+      </div>`:''}
+    </div>`;
+}
+function renderBanking(){
+  const c=document.getElementById('banking-list');
+  c.innerHTML=data.banking.map((b,i)=>`
+    <div class="card" style="border-left:5px solid ${b.borderColor};">
+      <div class="flex-between mb12" style="flex-wrap:wrap;">
+        <div>
+          <div style="font-size:17px;color:#191970;font-weight:700;">${b.name}</div>
+          <div style="font-size:11px;color:#777672;font-family:monospace;margin-top:2px;">${b.contact} · ${b.type}</div>
+        </div>
+        <div class="flex-center">
+          ${pill('ACTIVE')}
+          <span style="font-size:10px;font-family:monospace;color:${b.urgencyColor};background:${b.urgencyColor}18;border:1px solid ${b.urgencyColor}33;padding:3px 9px;border-radius:2px;text-transform:uppercase;margin-left:6px;">${b.urgency}</span>
+          ${editMode?`<button class="del-btn" style="margin-left:6px;" onclick="deleteBanking(${i})">✕</button>`:''}
+        </div>
+      </div>
+      <div style="font-size:13px;color:#333;line-height:1.6;">${b.notes}</div>
+      ${editMode?`<div class="mt8"><button class="edit-btn" onclick="editBankingNotes(${i})">Edit Notes</button></div>`:''}
+    </div>`).join('');
+}
+function renderPortfolioStats(){
+  document.getElementById('portfolio-stats').innerHTML=data.portfolioStats.map((s,i)=>`
+    <div class="stat-box">
+      <div class="stat-label">${s.label}</div>
+      <div class="stat-value" style="color:${s.accent};">${s.value}</div>
+      <div class="stat-sub">${s.sub}</div>
+      ${editMode?`<button class="edit-btn mt8" onclick="editStat(${i})">Edit</button>`:''}
+    </div>`).join('');
+}
+function renderOgsm(){
+  document.getElementById('ogsm-grid').innerHTML=data.ogsm.map((o,i)=>`
+    <div class="card" style="border-top:3px solid #C8841A;">
+      <div class="flex-between mb8">
+        <div style="font-size:9px;color:#777672;font-family:monospace;letter-spacing:.15em;text-transform:uppercase;">${o.code} · ${o.label}</div>
+        ${pill('WATCH')}
+      </div>
+      <div style="font-size:13px;color:#191970;font-weight:700;margin-bottom:6px;line-height:1.4;">${o.headline}</div>
+      <div style="font-size:12px;color:#333;line-height:1.6;font-style:italic;">${o.detail}</div>
+      ${editMode?`<button class="edit-btn mt8" onclick="editOgsm(${i})">Edit Detail</button>`:''}
+    </div>`).join('');
+}
+function renderBrands(){
+  document.getElementById('brands-grid').innerHTML=data.brands.map((b,i)=>`
+    <div class="card" style="padding:14px 16px;border-left:4px solid #2E8B57;">
+      <div style="font-size:14px;color:#191970;font-weight:700;margin-bottom:4px;">${b.name}</div>
+      <div style="font-size:12px;color:#777672;">${b.desc}</div>
+      ${editMode?`<button class="del-btn mt8" onclick="deleteBrand(${i})">Remove</button>`:''}
+    </div>`).join('');
+}
+function renderCapital(){
+  document.getElementById('capital-layers').innerHTML=data.capitalLayers.map((c,i)=>`
+    <div class="card" style="border-left:5px solid ${c.status==='ACTIVE'?'#2E8B57':c.status==='BUILDING'?'#3030AF':'#C8C7C4'};">
+      <div class="flex-between mb8">
+        <div class="flex-center">
+          <div style="width:28px;height:28px;border-radius:50%;background:#191970;color:#fff;display:flex;align-items:center;justify-content:center;font-size:12px;font-family:monospace;font-weight:700;flex-shrink:0;">${c.num}</div>
+          <div style="font-size:16px;color:#191970;font-weight:700;">${c.name}</div>
+        </div>
+        ${pill(c.status)}
+      </div>
+      <div style="font-size:13px;color:#333;line-height:1.6;">${c.detail}</div>
+      ${editMode?`<button class="edit-btn mt8" onclick="editCapitalDetail(${i})">Edit Detail</button>`:''}
+    </div>`).join('');
+}
+function renderAdvisory(){
+  document.getElementById('advisory-members').innerHTML=data.advisoryMembers.map((m,i)=>`
+    <div class="card" style="padding:16px 18px;">
+      <div class="flex-between mb8">
+        <div>
+          <div style="font-size:14px;color:#191970;font-weight:700;">${m.name}</div>
+          <div style="font-size:11px;color:#777672;font-family:monospace;margin-top:2px;">${m.role}</div>
+        </div>
+        ${editMode?`<button class="del-btn" onclick="deleteAdvisory(${i})">✕</button>`:''}
+      </div>
+      <div style="font-size:12px;color:#333;line-height:1.6;font-style:italic;">${m.value}</div>
+    </div>`).join('');
+  document.getElementById('advisory-actions').innerHTML=data.advisoryActions.map((a,i)=>`
+    <div style="display:flex;justify-content:space-between;align-items:center;padding:10px 14px;background:#fff;border:1px solid #C8C7C4;border-radius:3px;">
+      <div style="font-size:13px;color:#333;">${a.item}</div>
+      <div class="flex-center">
+        <span style="font-size:11px;color:#777672;font-family:monospace;white-space:nowrap;">${a.owner} · ${a.due}</span>
+        ${editMode?`<button class="del-btn" style="margin-left:8px;" onclick="deleteAdvisoryAction(${i})">✕</button>`:''}
+      </div>
+    </div>`).join('');
+}
+function renderPlatforms(){
+  document.getElementById('platforms-list').innerHTML=data.platforms.map((p,i)=>`
+    <div class="card" style="padding:13px 17px;border-left:5px solid ${p.status==='ACTIVE'?'#2E8B57':'#C8C7C4'};">
+      <div class="flex-between" style="flex-wrap:wrap;align-items:center;">
+        <div style="flex:1;">
+          <div style="font-size:14px;color:#191970;font-weight:700;">${p.name}</div>
+          ${p.companies?`<div style="font-size:12px;color:#777672;margin-top:3px;">${p.companies}</div>`:''}
+        </div>
+        <div class="flex-center">
+          <span style="font-size:11px;color:#777672;font-family:monospace;">${p.phase}</span>
+          ${pill(p.status==='ACTIVE'?'ACTIVE':'PLANNED')}
+          ${editMode?`<button class="del-btn" style="margin-left:8px;" onclick="deletePlatform(${i})">✕</button>`:''}
+        </div>
+      </div>
+    </div>`).join('');
+}
+function renderTimeline(){
+  document.getElementById('timeline').innerHTML=data.timeline.map((t,i)=>`
+    <div style="display:flex;">
+      <div style="display:flex;flex-direction:column;align-items:center;width:40px;flex-shrink:0;">
+        <div style="width:13px;height:13px;border-radius:50%;background:${t.current?'#2BBF6C':t.status==='DONE'?'#191970':'#C8C7C4'};margin-top:18px;"></div>
+        ${i<data.timeline.length-1?`<div style="width:2px;flex:1;background:#C8C7C4;min-height:20px;"></div>`:''}
+      </div>
+      <div style="flex:1;padding:10px 0 12px 14px;">
+        <div class="card" style="padding:13px 17px;border-left:5px solid ${t.current?'#2BBF6C':'#C8C7C4'};">
+          <div class="flex-between mb8" style="flex-wrap:wrap;">
+            <div>
+              <div style="font-size:9px;color:#777672;font-family:monospace;letter-spacing:.15em;margin-bottom:2px;">${t.years}</div>
+              <div style="font-size:15px;color:#191970;font-weight:700;">${t.label}</div>
+            </div>
+            ${pill(t.status==='DONE'?'DONE':t.status==='NOW'?'NOW':'PLANNED')}
+          </div>
+          <div style="font-size:13px;color:#333;line-height:1.6;">${t.detail}</div>
+        </div>
+      </div>
+    </div>`).join('');
+}
+function renderAll(){
+  renderWeekItems();
+  renderActionItems();
+  renderCompleted();
+  renderPrimaryDeal();
+  renderSecondaryDeals();
+  renderPublicMarkets();
+  renderBanking();
+  renderPortfolioStats();
+  renderOgsm();
+  renderBrands();
+  renderCapital();
+  renderAdvisory();
+  renderPlatforms();
+  renderTimeline();
+  document.querySelectorAll('.edit-only').forEach(el=>el.classList.toggle('hidden',!editMode));
+  updateDoneCount();
+}
+function addWeekItem(){
+  const title=document.getElementById('wi-title').value.trim();
+  if(!title)return;
+  data.weekItems.push({id:'tw-'+Date.now(),urgency:document.getElementById('wi-urgency').value,dot:'#2BBF6C',title,context:document.getElementById('wi-context').value,note:document.getElementById('wi-note').value});
+  save('weekItems');
+  toggleForm('week-add-form');
+  ['wi-title','wi-context','wi-note'].forEach(id=>document.getElementById(id).value='');
+  renderAll();
+}
+function addActionItem(){
+  const title=document.getElementById('ai-title').value.trim();
+  if(!title)return;
+  const maxId=data.actionItems.reduce((m,i)=>Math.max(m,i.id),0);
+  data.actionItems.push({id:maxId+1,title,owner:document.getElementById('ai-owner').value||'David',due:document.getElementById('ai-due').value||'TBD',urgency:document.getElementById('ai-urgency').value,detail:document.getElementById('ai-detail').value});
+  save('actionItems');
+  toggleForm('action-add-form');
+  ['ai-title','ai-owner','ai-due','ai-detail'].forEach(id=>document.getElementById(id).value='');
+  renderAll();
+}
+function addSecondaryDeal(){
+  const name=document.getElementById('sd-name').value.trim();
+  if(!name)return;
+  data.secondaryDeals.push({name,gate:document.getElementById('sd-gate').value,note:document.getElementById('sd-note').value});
+  save('secondaryDeals');
+  toggleForm('secondary-add-form');
+  ['sd-name','sd-note'].forEach(id=>document.getElementById(id).value='');
+  renderAll();
+}
+function addBanking(){
+  const name=document.getElementById('bk-name').value.trim();
+  if(!name)return;
+  const urgency=document.getElementById('bk-urgency').value;
+  data.banking.push({name,contact:document.getElementById('bk-contact').value,type:document.getElementById('bk-type').value,urgency,urgencyColor:urgency==='High'?'#B03030':'#C8841A',borderColor:'#3030AF',notes:document.getElementById('bk-notes').value});
+  save('banking');
+  toggleForm('banking-add-form');
+  ['bk-name','bk-contact','bk-type','bk-notes'].forEach(id=>document.getElementById(id).value='');
+  renderAll();
+}
+function addBrand(){
+  const name=document.getElementById('br-name').value.trim();
+  if(!name)return;
+  data.brands.push({name,desc:document.getElementById('br-desc').value});
+  save('brands');
+  toggleForm('brand-add-form');
+  ['br-name','br-desc'].forEach(id=>document.getElementById(id).value='');
+  renderAll();
+}
+function addAdvisory(){
+  const name=document.getElementById('adv-name').value.trim();
+  if(!name)return;
+  data.advisoryMembers.push({name,role:document.getElementById('adv-role').value,value:document.getElementById('adv-value').value});
+  save('advisoryMembers');
+  toggleForm('advisory-add-form');
+  ['adv-name','adv-role','adv-value'].forEach(id=>document.getElementById(id).value='');
+  renderAll();
+}
+function addAdvisoryAction(){
+  const item=document.getElementById('aa-item').value.trim();
+  if(!item)return;
+  data.advisoryActions.push({item,owner:document.getElementById('aa-owner').value||'David',due:document.getElementById('aa-due').value||'TBD'});
+  save('advisoryActions');
+  toggleForm('advisory-action-add-form');
+  ['aa-item','aa-owner','aa-due'].forEach(id=>document.getElementById(id).value='');
+  renderAll();
+}
+function addPlatform(){
+  const name=document.getElementById('pl-name').value.trim();
+  if(!name)return;
+  data.platforms.push({name,phase:document.getElementById('pl-phase').value,status:document.getElementById('pl-status').value,companies:document.getElementById('pl-companies').value});
+  save('platforms');
+  toggleForm('platform-add-form');
+  ['pl-name','pl-phase','pl-companies'].forEach(id=>document.getElementById(id).value='');
+  renderAll();
+}
+function deleteWeekItem(itemId){data.weekItems=data.weekItems.filter(i=>i.id!==itemId);save('weekItems');renderAll();}
+function deleteActionItem(id){data.actionItems=data.actionItems.filter(i=>i.id!==id);save('actionItems');renderAll();}
+function deleteSecondaryDeal(i){data.secondaryDeals.splice(i,1);save('secondaryDeals');renderAll();}
+function deleteBanking(i){data.banking.splice(i,1);save('banking');renderAll();}
+function deleteBrand(i){data.brands.splice(i,1);save('brands');renderAll();}
+function deleteAdvisory(i){data.advisoryMembers.splice(i,1);save('advisoryMembers');renderAll();}
+function deleteAdvisoryAction(i){data.advisoryActions.splice(i,1);save('advisoryActions');renderAll();}
+function deletePlatform(i){data.platforms.splice(i,1);save('platforms');renderAll();}
+function editStat(i){
+  const val=prompt('Update value for '+data.portfolioStats[i].label+':',data.portfolioStats[i].value);
+  if(val===null)return;
+  const sub=prompt('Update sub-label:',data.portfolioStats[i].sub);
+  if(sub===null)return;
+  data.portfolioStats[i].value=val;data.portfolioStats[i].sub=sub;
+  save('portfolioStats');renderAll();
+}
+function editOgsm(i){
+  const detail=prompt('Update detail for '+data.ogsm[i].label+':',data.ogsm[i].detail);
+  if(detail===null)return;
+  data.ogsm[i].detail=detail;save('ogsm');renderAll();
+}
+function editCapitalDetail(i){
+  const detail=prompt('Update detail for '+data.capitalLayers[i].name+':',data.capitalLayers[i].detail);
+  if(detail===null)return;
+  data.capitalLayers[i].detail=detail;save('capitalLayers');renderAll();
+}
+function editBankingNotes(i){
+  const notes=prompt('Update notes for '+data.banking[i].name+':',data.banking[i].notes);
+  if(notes===null)return;
+  data.banking[i].notes=notes;save('banking');renderAll();
+}
+function editPortfolioContext(){
+  const val=prompt('Update portfolio context:',document.getElementById('portfolio-context').textContent);
+  if(val===null)return;
+  document.getElementById('portfolio-context').textContent=val;S.set('portfolioContext',val);
+}
+function editSequencingRule(){
+  const val=prompt('Update sequencing rule:',document.getElementById('sequencing-rule').textContent);
+  if(val===null)return;
+  document.getElementById('sequencing-rule').textContent=val;S.set('sequencingRule',val);
+}
+function editPrimaryDeal(){
+  const d=data.primaryDeal||{name:'Partners Crackers',location:'Seattle, WA',stage:'Diligence',gate:'Fast Kill Test pending',contacts:'Cara Figgins · Greg Maestretti',notes:'Highest priority acquisition.',next:'Complete Delphi evaluation.'};
+  const stage=prompt('Update stage:',d.stage);if(stage===null)return;
+  const gate=prompt('Update gate:',d.gate);if(gate===null)return;
+  const next=prompt('Update next steps:',d.next);if(next===null)return;
+  data.primaryDeal={...d,stage,gate,next};
+  S.set('primaryDeal',data.primaryDeal);renderAll();
+}
+function archiveWeek(){
+  const btn=document.getElementById('archive-btn');
+  const archive=S.get('archive')||[];
+  archive.unshift({weekNum:24,dateRange:'June 14 – June 20, 2026',savedAt:new Date().toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'}),actionStatuses:data.actionStatuses});
+  S.set('archive',archive);
+  btn.classList.add('saved');btn.textContent='✓ Archived';
+  setTimeout(()=>{btn.classList.remove('saved');btn.textContent='Archive Week 34';},2500);
+}
+const savedContext=S.get('portfolioContext');
+const savedSeqRule=S.get('sequencingRule');
+const savedPrimaryDeal=S.get('primaryDeal');
+if(savedPrimaryDeal)data.primaryDeal=savedPrimaryDeal;
+renderAll();
+setTimeout(()=>{
+  if(savedContext)document.getElementById('portfolio-context').textContent=savedContext;
+  if(savedSeqRule)document.getElementById('sequencing-rule').textContent=savedSeqRule;
+},50);
+</script>
+</body>
+</html>
